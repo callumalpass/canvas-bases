@@ -18,9 +18,10 @@
 	z-index: 20;
 	display: flex;
 	flex: 0 0 auto;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	gap: 8px 12px;
 	min-height: 40px;
 	margin: 10px 10px 0;
 	padding: 6px 8px 6px 10px;
@@ -53,9 +54,12 @@
 
 .canvas-bases-view__actions {
 	display: flex;
-	flex: 0 0 auto;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
 	align-items: center;
+	justify-content: flex-end;
 	gap: 6px;
+	min-width: 0;
 }
 
 .canvas-bases-view__button {
@@ -90,18 +94,24 @@
 	flex: 1 1 auto;
 	min-height: 0;
 	margin-top: 10px;
-	padding: 36px;
-	overflow: auto;
+	padding: 0;
+	overflow: hidden;
 	background-color: var(--background-primary);
 	background-image: radial-gradient(
 		var(--background-modifier-border) 1px,
 		transparent 1px
 	);
-	background-position: 12px 12px;
-	background-size: 24px 24px;
+	background-position: var(--cb-pan-x, 36px) var(--cb-pan-y, 36px);
+	background-size: var(--cb-grid-size, 24px) var(--cb-grid-size, 24px);
 }
 
-.canvas-bases-canvas-viewport.is-panning {
+.canvas-bases-canvas-viewport.is-hand-tool,
+.canvas-bases-canvas-viewport.is-hand-tool * {
+	cursor: grab;
+}
+
+.canvas-bases-canvas-viewport.is-panning,
+.canvas-bases-canvas-viewport.is-panning * {
 	cursor: grabbing;
 }
 
@@ -111,11 +121,16 @@
 
 .canvas-bases-canvas-world {
 	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
 }
 
 .canvas-bases-canvas-plane {
 	position: relative;
 	box-sizing: border-box;
+	overflow: visible;
+	transform: translate3d(var(--cb-pan-x, 36px), var(--cb-pan-y, 36px), 0) scale(var(--cb-zoom, 1));
 	transform-origin: 0 0;
 }
 
@@ -646,6 +661,154 @@
 	white-space: nowrap;
 }
 
+.canvas-bases-canvas-file.is-tasknotes-kanban-card .canvas-bases-canvas-file__icon,
+.canvas-bases-canvas-file.is-tasknotes-kanban-card .canvas-bases-canvas-file__path {
+	display: none;
+}
+
+.canvas-bases-kanban-card__status-btn {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--canvas-bases-kanban-status-color, var(--text-muted));
+	cursor: pointer;
+}
+
+.canvas-bases-kanban-card__status-btn:hover,
+.canvas-bases-kanban-card__status-btn:focus-visible {
+	background: var(--background-modifier-hover);
+}
+
+.canvas-bases-kanban-card__header-actions {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 2px;
+}
+
+.canvas-bases-kanban-card__icon-btn {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 0;
+	border-radius: 5px;
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.canvas-bases-kanban-card__priority-btn {
+	color: var(--canvas-bases-kanban-priority-color, var(--text-muted));
+}
+
+.canvas-bases-kanban-card__icon-btn:hover,
+.canvas-bases-kanban-card__icon-btn:focus-visible {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.canvas-bases-kanban-card__pomodoro-btn.is-pomodoro-active {
+	color: var(--color-red, var(--interactive-accent));
+	background: color-mix(in srgb, var(--color-red, var(--interactive-accent)) 14%, transparent);
+}
+
+.canvas-bases-kanban-card__pills {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 5px;
+	padding: 6px 14px 10px;
+}
+
+.canvas-bases-kanban-card__pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 100%;
+	height: 22px;
+	padding: 0 7px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 999px;
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	font-size: 0.6875rem;
+	line-height: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+
+.canvas-bases-kanban-card__pill:hover,
+.canvas-bases-kanban-card__pill:focus-visible {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+
+.canvas-bases-kanban-card__pill.is-static {
+	cursor: default;
+}
+
+.canvas-bases-kanban-card__pill.is-static:hover {
+	border-color: var(--background-modifier-border);
+	background: var(--background-secondary);
+}
+
+.canvas-bases-kanban-card__pill.is-empty {
+	border-style: dashed;
+	color: var(--text-muted);
+	opacity: 0.78;
+}
+
+.canvas-bases-kanban-card__pill.is-overdue,
+.canvas-bases-kanban-card__pill.is-danger {
+	border-color: color-mix(in srgb, var(--color-red) 45%, var(--background-modifier-border));
+	background: color-mix(in srgb, var(--color-red) 12%, transparent);
+	color: var(--color-red);
+}
+
+.canvas-bases-kanban-card__pill.is-tracking,
+.canvas-bases-kanban-card__pill.is-success {
+	border-color: color-mix(in srgb, var(--color-green) 45%, var(--background-modifier-border));
+	background: color-mix(in srgb, var(--color-green) 12%, transparent);
+	color: var(--color-green);
+}
+
+.canvas-bases-kanban-card__pill.is-warning {
+	border-color: color-mix(in srgb, var(--color-orange) 45%, var(--background-modifier-border));
+	background: color-mix(in srgb, var(--color-orange) 12%, transparent);
+	color: var(--color-orange);
+}
+
+.canvas-bases-kanban-card__pill.is-project {
+	color: var(--interactive-accent);
+}
+
+.canvas-bases-kanban-card__pill-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 12px;
+	height: 12px;
+}
+
+.canvas-bases-kanban-card__pill-icon svg {
+	width: 12px;
+	height: 12px;
+}
+
 .canvas-bases-canvas-task {
 	display: flex;
 	flex: 0 0 auto;
@@ -1137,6 +1300,13 @@
 	box-shadow: var(--shadow-s);
 }
 
+.canvas-bases-canvas-controls-divider {
+	width: 1px;
+	height: 16px;
+	margin: 0 2px;
+	background: var(--background-modifier-border);
+}
+
 .canvas-bases-canvas-control-button {
 	display: inline-flex;
 	align-items: center;
@@ -1144,8 +1314,11 @@
 	width: 28px;
 	height: 28px;
 	padding: 0;
+	border: 0;
 	border-radius: 6px;
+	background: transparent;
 	color: var(--text-muted);
+	cursor: pointer;
 }
 
 .canvas-bases-canvas-control-button:hover,
@@ -1154,13 +1327,30 @@
 	background: var(--background-modifier-hover);
 }
 
+.canvas-bases-canvas-control-button.is-active {
+	color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+}
+
 .canvas-bases-canvas-zoom-label {
-	min-width: 42px;
+	min-width: 44px;
+	height: 28px;
+	padding: 0 4px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
 	color: var(--text-muted);
 	font-size: 0.75rem;
 	font-variant-numeric: tabular-nums;
 	line-height: 28px;
 	text-align: center;
+	cursor: pointer;
+}
+
+.canvas-bases-canvas-zoom-label:hover,
+.canvas-bases-canvas-zoom-label:focus {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
 }
 
 .canvas-bases-view__empty {
@@ -1435,20 +1625,44 @@
 @container (max-width: 760px) {
 	.canvas-bases-view__toolbar {
 		position: relative;
-		align-items: center;
-		flex-direction: row;
-		gap: 8px;
+		align-items: stretch;
+		flex-direction: column;
+		gap: 6px;
 		margin-right: 8px;
 		margin-left: 8px;
-		padding: 6px;
+		padding: 6px 8px;
 	}
 
 	.canvas-bases-view__actions {
 		flex: 0 1 auto;
-		flex-wrap: nowrap;
-		gap: 4px;
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		gap: 6px;
 		min-width: 0;
 		max-width: 100%;
+	}
+
+	.canvas-bases-canvas-viewport {
+		margin-top: 10px;
+	}
+
+	.canvas-bases-view__empty {
+		margin-top: 0;
+	}
+}
+
+@container (max-width: 500px) {
+	.canvas-bases-view__toolbar {
+		align-items: center;
+		flex-direction: row;
+		gap: 8px;
+		padding: 6px;
+	}
+
+	.canvas-bases-view__actions {
+		flex: 1 1 auto;
+		flex-wrap: nowrap;
+		gap: 4px;
 		overflow-x: auto;
 		scrollbar-width: thin;
 	}
@@ -1460,15 +1674,7 @@
 		padding: 0;
 		gap: 0;
 		font-size: 0;
-	}
-
-	.canvas-bases-canvas-viewport {
-		margin-top: 10px;
-		padding-top: 36px;
-	}
-
-	.canvas-bases-view__empty {
-		margin-top: 0;
+		overflow: hidden;
 	}
 }
 

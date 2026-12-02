@@ -112,6 +112,8 @@ export type CanvasBasesZoneValueType =
 	| "date"
 	| "list";
 
+export type CanvasBasesZoneDragOutAction = "none" | "return";
+
 export interface CanvasBasesZoneConfig {
 	origin: CanvasBasesZoneOrigin;
 	id?: string;
@@ -121,6 +123,7 @@ export interface CanvasBasesZoneConfig {
 	value: string;
 	updateMode: CanvasBasesZoneUpdateMode;
 	valueType: CanvasBasesZoneValueType;
+	dragOutAction?: CanvasBasesZoneDragOutAction;
 	color?: string;
 }
 

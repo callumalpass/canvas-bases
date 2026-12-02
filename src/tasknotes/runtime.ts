@@ -44,10 +44,36 @@ export interface CanvasBasesTaskCard {
 	isCompleted: boolean;
 	isTracking: boolean;
 	hasSubtasks: boolean;
+	scheduled?: string;
+	due?: string;
+	timeEstimate?: number;
+	projects?: string[];
 }
 
 type TaskNotesPluginInstance = {
 	api?: TaskNotesRuntimeApiV1;
+	settings?: {
+		customStatuses?: Array<{ value: string; label?: string; color?: string; icon?: string; isCompleted?: boolean }>;
+		customPriorities?: Array<{ value: string; label?: string; color?: string; icon?: string; weight?: number }>;
+	};
+	statusManager?: {
+		getStatusConfig?(value: string): TaskNotesStatusConfig | undefined;
+		getAllStatuses?(): TaskNotesStatusConfig[];
+	};
+	priorityManager?: {
+		getPriorityConfig?(value: string): TaskNotesPriorityConfig | undefined;
+	};
+	pomodoroService?: {
+		getState?(): { isRunning?: boolean; currentSession?: { taskPath?: string } | null } | null;
+	};
+	cacheManager?: {
+		getTaskInfo?(path: string): Promise<TaskNotesTaskInfo | null> | TaskNotesTaskInfo | null;
+		getTaskByPath?(path: string): TaskNotesTaskInfo | null;
+	};
+	activatePomodoroView?(): Promise<void>;
+	openTaskEditModal?(task: TaskNotesTaskInfo, onUpdated?: () => void): void | Promise<void>;
+	openScheduledDateModal?(task: TaskNotesTaskInfo): void | Promise<void>;
+	openDueDateModal?(task: TaskNotesTaskInfo): void | Promise<void>;
 };
 
 interface TaskNotesRuntimeApiV1 {
@@ -173,6 +199,7 @@ interface TaskNotesStatusConfig {
 	value: string;
 	label: string;
 	color: string;
+	icon?: string;
 	isCompleted: boolean;
 }
 
@@ -180,6 +207,8 @@ interface TaskNotesPriorityConfig {
 	value: string;
 	label: string;
 	color: string;
+	icon?: string;
+	weight?: number;
 }
 
 interface TaskNotesFieldDefinition {
@@ -401,6 +430,231 @@ export class TaskNotesRuntime {
 			return "unavailable";
 		}
 		return "updated";
+	}
+
+	async restoreMappedProperty(
+		path: string,
+		propertyId: string,
+		previousValue: unknown
+	): Promise<CanvasBasesTaskNotesPropertyUpdateResult> {
+		const api = this.getApi();
+		const field = this.getWritableFieldForProperty(propertyId);
+		if (!field) return "not-task-field";
+
+		if (
+			!api?.tasks?.get ||
+			!api.hasCapability("tasks.read") ||
+			!api.hasCapability("tasks.write") ||
+			!(api.tasks.patch || api.tasks.update)
+		) {
+			return "unavailable";
+		}
+
+		const task = await api.tasks.get(path);
+		if (!task) return "not-task-field";
+
+		const patch = buildTaskPatch(
+			field,
+			typeof previousValue === "undefined" ? null : previousValue
+		);
+		const context = {
+			source: "canvas-bases",
+			reason: "drag-out-return",
+		};
+
+		if (api.tasks.patch) {
+			await api.tasks.patch(path, patch, context);
+		} else if (api.tasks.update) {
+			await api.tasks.update(path, patch, context);
+		} else {
+			return "unavailable";
+		}
+		return "updated";
+	}
+
+	getStatusOptions(): TaskNotesStatusConfig[] {
+		const plugin = this.getPluginInstance();
+		const managerStatuses = plugin?.statusManager?.getAllStatuses?.();
+		if (Array.isArray(managerStatuses) && managerStatuses.length > 0) {
+			return managerStatuses.map((status) => ({
+				...status,
+				icon:
+					status.icon ??
+					plugin?.settings?.customStatuses?.find((item) => item.value === status.value)?.icon,
+			}));
+		}
+
+		const api = this.getApi();
+		if (api?.catalog && api.hasCapability("catalog.read")) {
+			return api.catalog.statuses().map((status) => ({
+				...status,
+				icon:
+					status.icon ??
+					plugin?.settings?.customStatuses?.find((item) => item.value === status.value)?.icon,
+			}));
+		}
+
+		return [];
+	}
+
+	getStatusConfig(value: string): TaskNotesStatusConfig | null {
+		const plugin = this.getPluginInstance();
+		const fromManager = plugin?.statusManager?.getStatusConfig?.(value);
+		const fromSettings = plugin?.settings?.customStatuses?.find((item) => item.value === value);
+		const fromCatalog = this.getStatusOptions().find((item) => item.value === value);
+		const merged = fromManager ?? fromCatalog;
+		if (merged) {
+			return {
+				...merged,
+				icon: merged.icon ?? fromSettings?.icon,
+			};
+		}
+		if (fromSettings) {
+			return {
+				value: fromSettings.value,
+				label: fromSettings.label ?? fromSettings.value,
+				color: fromSettings.color ?? "",
+				icon: fromSettings.icon,
+				isCompleted: Boolean(fromSettings.isCompleted),
+			};
+		}
+		return null;
+	}
+
+	getPriorityOptions(): TaskNotesPriorityConfig[] {
+		const plugin = this.getPluginInstance();
+		const api = this.getApi();
+		const settingsPriorities = plugin?.settings?.customPriorities ?? [];
+		const catalogPriorities =
+			api?.catalog && api.hasCapability("catalog.read") ? api.catalog.priorities() : [];
+
+		if (catalogPriorities.length > 0) {
+			return catalogPriorities.map((priority) => {
+				const custom = settingsPriorities.find((item) => item.value === priority.value);
+				return {
+					...priority,
+					icon: priority.icon ?? custom?.icon,
+					weight: priority.weight ?? custom?.weight,
+				};
+			});
+		}
+
+		return [...settingsPriorities]
+			.sort((left, right) => (right.weight ?? 0) - (left.weight ?? 0))
+			.map((priority) => ({
+				value: priority.value,
+				label: priority.label ?? priority.value,
+				color: priority.color ?? "",
+				icon: priority.icon,
+				weight: priority.weight,
+			}));
+	}
+
+	getPriorityConfig(value: string): TaskNotesPriorityConfig | null {
+		if (!value) return null;
+
+		const plugin = this.getPluginInstance();
+		const fromManager = plugin?.priorityManager?.getPriorityConfig?.(value);
+		const fromSettings = plugin?.settings?.customPriorities?.find((item) => item.value === value);
+		const fromCatalog = this.getPriorityOptions().find((item) => item.value === value);
+		const merged = fromManager ?? fromCatalog;
+		if (merged) {
+			return {
+				...merged,
+				icon: merged.icon ?? fromSettings?.icon,
+				weight: merged.weight ?? fromSettings?.weight,
+			};
+		}
+		if (fromSettings) {
+			return {
+				value: fromSettings.value,
+				label: fromSettings.label ?? fromSettings.value,
+				color: fromSettings.color ?? "",
+				icon: fromSettings.icon,
+				weight: fromSettings.weight,
+			};
+		}
+		return null;
+	}
+
+	getPomodoroState(): { activeTaskPath: string | null; isRunning: boolean } {
+		const state = this.getPluginInstance()?.pomodoroService?.getState?.();
+		return {
+			activeTaskPath: state?.currentSession?.taskPath ?? null,
+			isRunning: Boolean(state?.isRunning),
+		};
+	}
+
+	async openPomodoroView(): Promise<boolean> {
+		const plugin = this.getPluginInstance();
+		if (typeof plugin?.activatePomodoroView === "function") {
+			await plugin.activatePomodoroView();
+			return true;
+		}
+
+		const existingLeaves = this.app.workspace.getLeavesOfType("tasknotes-pomodoro-view");
+		if (existingLeaves.length > 0 && existingLeaves[0]) {
+			await this.app.workspace.revealLeaf(existingLeaves[0]);
+			return true;
+		}
+
+		const rightLeaf = this.app.workspace.getRightLeaf(false);
+		if (!rightLeaf) return false;
+
+		await rightLeaf.setViewState({ type: "tasknotes-pomodoro-view", active: true });
+		return true;
+	}
+
+	async setTaskFields(path: string, patch: Record<string, unknown>): Promise<boolean> {
+		const api = this.getApi();
+		if (
+			!api?.tasks ||
+			!api.hasCapability("tasks.write") ||
+			!(api.tasks.patch || api.tasks.update)
+		) {
+			return false;
+		}
+
+		const context = {
+			source: "canvas-bases",
+			reason: "card-control",
+		};
+		if (api.tasks.patch) {
+			await api.tasks.patch(path, patch, context);
+		} else if (api.tasks.update) {
+			await api.tasks.update(path, patch, context);
+		} else {
+			return false;
+		}
+		return true;
+	}
+
+	async openTaskModal(
+		path: string,
+		kind: "edit" | "scheduled" | "due",
+		onUpdated?: () => void
+	): Promise<boolean> {
+		const plugin = this.getPluginInstance();
+		const api = this.getApi();
+		const task =
+			(await plugin?.cacheManager?.getTaskInfo?.(path)) ??
+			plugin?.cacheManager?.getTaskByPath?.(path) ??
+			(api?.tasks?.get ? await api.tasks.get(path) : null);
+		if (!task) return false;
+
+		if (kind === "scheduled" && typeof plugin?.openScheduledDateModal === "function") {
+			await plugin.openScheduledDateModal(task);
+			return true;
+		}
+		if (kind === "due" && typeof plugin?.openDueDateModal === "function") {
+			await plugin.openDueDateModal(task);
+			return true;
+		}
+		if (typeof plugin?.openTaskEditModal === "function") {
+			await plugin.openTaskEditModal(task, onUpdated);
+			return true;
+		}
+		return false;
 	}
 
 	async runZoneAction(
@@ -659,16 +913,30 @@ export class TaskNotesRuntime {
 			return [];
 		}
 
-		return [
-			api.events.on("task.updated", onUpdate),
-			api.events.on("task.created", onUpdate),
-			api.events.on("task.deleted", onUpdate),
-			api.events.on("task.moved", onUpdate),
+		const eventNames = [
+			"task.updated",
+			"task.created",
+			"task.deleted",
+			"task.moved",
+			"pomodoro.started",
+			"pomodoro.completed",
+			"pomodoro.stopped",
+			"pomodoro.paused",
+			"pomodoro.resumed",
+			"pomodoro.interrupted",
 		];
+
+		return eventNames.map((eventName) => api.events?.on(eventName, onUpdate)).filter(
+			(ref): ref is EventRef => Boolean(ref)
+		);
+	}
+
+	private getPluginInstance(): TaskNotesPluginInstance | null {
+		return (this.app.plugins.getPlugin("tasknotes") as TaskNotesPluginInstance | null) ?? null;
 	}
 
 	private getApi(): TaskNotesRuntimeApiV1 | null {
-		const tasknotes = this.app.plugins.getPlugin("tasknotes") as TaskNotesPluginInstance | null;
+		const tasknotes = this.getPluginInstance();
 		const api = tasknotes?.api;
 
 		return api?.apiVersion === 1 && typeof api.hasCapability === "function" ? api : null;
@@ -809,6 +1077,10 @@ function buildTaskCard(
 		isCompleted: Boolean(status?.isCompleted || task.completedDate),
 		isTracking,
 		hasSubtasks: Boolean(task.hasSubtasks),
+		scheduled: task.scheduled,
+		due: task.due,
+		timeEstimate: task.timeEstimate,
+		projects: Array.isArray(task.projects) ? [...task.projects] : undefined,
 	};
 }
 

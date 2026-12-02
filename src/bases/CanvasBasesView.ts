@@ -34,6 +34,7 @@ import type {
 	CanvasBasesViewSnapshot,
 	CanvasBasesZoneAction,
 	CanvasBasesZoneConfig,
+	CanvasBasesZoneDragOutAction,
 	CanvasBasesZoneUpdateMode,
 	CanvasBasesZoneValueType,
 	MaterializeOptions,
@@ -81,13 +82,16 @@ import {
 import {
 	DEFAULT_ZONE_LABEL,
 	DEFAULT_ZONE_ACTION,
+	DEFAULT_ZONE_DRAG_OUT_ACTION,
 	DEFAULT_ZONE_UPDATE_MODE,
 	DEFAULT_ZONE_VALUE_TYPE,
+	ZONE_DRAG_OUT_ACTIONS,
 	ZONE_UPDATE_MODES,
 	ZONE_VALUE_TYPES,
 	getZoneKey,
 	normalizeZoneColor,
 	normalizeZoneAction,
+	normalizeZoneDragOutAction,
 	normalizeZoneProperty,
 	normalizeZoneUpdateMode,
 	normalizeZoneValueType,
@@ -97,6 +101,7 @@ import {
 import { applyActiveGroupUpdate } from "./activeGroupUpdates";
 import { getPlanePointFromClient } from "./coordinates";
 import {
+	getSnapshotEntries,
 	getSnapshotEntriesByPath,
 	getSnapshotPaths,
 } from "./snapshotEntries";
@@ -127,7 +132,6 @@ import {
 const MIN_CANVAS_WIDTH = 1200;
 const MIN_CANVAS_HEIGHT = 760;
 const CANVAS_PADDING = 220;
-const MIN_NODE_COORDINATE = 0;
 const MIN_FILE_NODE_WIDTH = 160;
 const MIN_FILE_NODE_HEIGHT = 80;
 const MIN_GROUP_NODE_WIDTH = 220;
@@ -177,8 +181,8 @@ interface DragState {
 	pointerId: number;
 	startClientX: number;
 	startClientY: number;
-	startScrollLeft: number;
-	startScrollTop: number;
+	startPanX: number;
+	startPanY: number;
 	nodes: Array<{
 		id: string;
 		element: HTMLElement | null;
@@ -196,6 +200,7 @@ interface ActiveGroupTarget {
 	id: string;
 	label: string;
 	action: CanvasBasesZoneAction;
+	dragOutAction: CanvasBasesZoneDragOutAction;
 	property: string;
 	value: string;
 	updateMode: CanvasBasesZoneUpdateMode;
@@ -219,8 +224,8 @@ interface ResizeState {
 	pointerId: number;
 	startClientX: number;
 	startClientY: number;
-	startScrollLeft: number;
-	startScrollTop: number;
+	startPanX: number;
+	startPanY: number;
 	id: string;
 	direction: ResizeDirection;
 	element: HTMLElement;
@@ -233,8 +238,9 @@ interface PanState {
 	pointerId: number;
 	startClientX: number;
 	startClientY: number;
-	startScrollLeft: number;
-	startScrollTop: number;
+	startPanX: number;
+	startPanY: number;
+	moved: boolean;
 	viewportEl: HTMLElement;
 }
 
@@ -291,8 +297,9 @@ interface ColorMenuOptions {
 }
 
 interface CanvasViewportState {
-	scrollLeft: number;
-	scrollTop: number;
+	panX: number;
+	panY: number;
+	zoom: number;
 }
 
 interface RenderedCanvasBasesEdge {
@@ -355,7 +362,9 @@ export class CanvasBasesView extends BasesView {
 	private canvasViewportEl: HTMLElement | null = null;
 	private canvasWorldEl: HTMLElement | null = null;
 	private canvasPlaneEl: HTMLElement | null = null;
-	private zoomLabelEl: HTMLElement | null = null;
+	private zoomLabelEl: HTMLButtonElement | null = null;
+	private selectToolBtnEl: HTMLButtonElement | null = null;
+	private handToolBtnEl: HTMLButtonElement | null = null;
 	private edgeLayerEl: SVGSVGElement | null = null;
 	private canvasNodeElements = new Map<string, HTMLElement>();
 	private inlineEditors = new Map<string, InlineEditorState>();
@@ -371,8 +380,15 @@ export class CanvasBasesView extends BasesView {
 		relationships: CanvasBasesRelationship[];
 	} | null = null;
 	private zoom = 1;
+	private panX = 36;
+	private panY = 36;
+	private hasCameraInitialized = false;
+	private canvasTool: "select" | "hand" = "select";
+	private isSpacePanning = false;
+	private suppressNextPanClickUntil = 0;
 	private renderFrame: number | null = null;
 	private virtualRenderFrame: number | null = null;
+	private realignTimer: number | null = null;
 	private dragMoveHandler: ((event: PointerEvent) => void) | null = null;
 	private dragEndHandler: ((event: PointerEvent) => void) | null = null;
 	private resizeMoveHandler: ((event: PointerEvent) => void) | null = null;
@@ -384,6 +400,7 @@ export class CanvasBasesView extends BasesView {
 	private selectionMoveHandler: ((event: PointerEvent) => void) | null = null;
 	private selectionEndHandler: ((event: PointerEvent) => void) | null = null;
 	private lastRenderSignature: string | null = null;
+	private lastSortedOrderKey: string | null = null;
 	private deferredInlineEditorRender = false;
 	private renderToken = 0;
 
@@ -428,6 +445,20 @@ export class CanvasBasesView extends BasesView {
 
 	onDataUpdated(): void {
 		const snapshot = this.getSnapshot();
+		const sortedOrderKey = snapshot
+			? getSnapshotEntries(snapshot)
+					.map((entry) => entry.path)
+					.join("\u0000")
+			: null;
+		if (
+			sortedOrderKey !== null &&
+			this.lastSortedOrderKey !== null &&
+			sortedOrderKey !== this.lastSortedOrderKey
+		) {
+			this.scheduleAutoRealign();
+		}
+		this.lastSortedOrderKey = sortedOrderKey;
+
 		const renderSignature = snapshot ? this.getRenderSignature(snapshot) : null;
 		if (renderSignature && renderSignature === this.lastRenderSignature) {
 			return;
@@ -549,13 +580,14 @@ export class CanvasBasesView extends BasesView {
 		const config = this.getDataZoneConfig(group);
 		if (!group?.property || typeof group.value !== "string" || !config) return null;
 
-			return {
-				id: group.id,
-				label: group.label,
-				action: DEFAULT_ZONE_ACTION,
-				property: group.property,
-				value: group.value,
-				updateMode: config.updateMode,
+		return {
+			id: group.id,
+			label: group.label,
+			action: DEFAULT_ZONE_ACTION,
+			dragOutAction: normalizeZoneDragOutAction(config.dragOutAction),
+			property: group.property,
+			value: group.value,
+			updateMode: config.updateMode,
 			valueType: config.valueType,
 			color: config.color,
 		};
@@ -567,13 +599,14 @@ export class CanvasBasesView extends BasesView {
 		const config = this.getCustomZoneConfig(group);
 		if (!group || !config) return null;
 
-			return {
-				id: getManualGroupNodeId(group.id),
-				label: config.label ?? group.label,
-				action: config.action,
-				property: config.property,
-				value: config.value,
-				updateMode: config.updateMode,
+		return {
+			id: getManualGroupNodeId(group.id),
+			label: config.label ?? group.label,
+			action: config.action,
+			dragOutAction: normalizeZoneDragOutAction(config.dragOutAction),
+			property: config.property,
+			value: config.value,
+			updateMode: config.updateMode,
 			valueType: config.valueType,
 			color: config.color,
 			customZoneId: group.id,
@@ -638,11 +671,13 @@ export class CanvasBasesView extends BasesView {
 		group: CanvasBasesGroupSnapshot,
 		updateMode: CanvasBasesZoneUpdateMode,
 		valueType: CanvasBasesZoneValueType,
+		dragOutAction: CanvasBasesZoneDragOutAction,
 		color: string
 	): void {
 		if (!this.config || !group.property || typeof group.value !== "string") return;
 
 		const key = getZoneKey("bases", group.property, group.value);
+		const normalizedDragOut = normalizeZoneDragOutAction(dragOutAction);
 		const zones = this.getZones();
 		const nextZones: CanvasBasesZoneConfig[] = zones.some(
 			(zone) =>
@@ -652,17 +687,18 @@ export class CanvasBasesView extends BasesView {
 			? zones.map((zone) =>
 					zone.origin === "bases" &&
 					getZoneKey("bases", zone.property, zone.value) === key
-						? { ...zone, updateMode, valueType, color }
+						? { ...zone, updateMode, valueType, dragOutAction: normalizedDragOut, color }
 						: zone
 				)
 			: [
 					...zones,
 					{
-							origin: "bases" as const,
-							action: DEFAULT_ZONE_ACTION,
-							property: normalizeZoneProperty(group.property),
-							value: group.value,
-							updateMode,
+						origin: "bases" as const,
+						action: DEFAULT_ZONE_ACTION,
+						dragOutAction: normalizedDragOut,
+						property: normalizeZoneProperty(group.property),
+						value: group.value,
+						updateMode,
 						valueType,
 						color,
 					},
@@ -730,11 +766,16 @@ export class CanvasBasesView extends BasesView {
 		value: string,
 		updateMode: CanvasBasesZoneUpdateMode,
 		valueType: CanvasBasesZoneValueType,
+		dragOutAction: CanvasBasesZoneDragOutAction,
 		color: string
 	): void {
 		if (!this.config) return;
 
 		const normalizedAction = normalizeZoneAction(action);
+		const normalizedDragOut =
+			normalizedAction === DEFAULT_ZONE_ACTION
+				? normalizeZoneDragOutAction(dragOutAction)
+				: DEFAULT_ZONE_DRAG_OUT_ACTION;
 		const normalizedProperty = normalizedAction === DEFAULT_ZONE_ACTION
 			? normalizeZoneProperty(property)
 			: "";
@@ -754,16 +795,17 @@ export class CanvasBasesView extends BasesView {
 		);
 		setZones(this.config, [
 			...this.getZones().filter((zone) => zone.origin !== "custom" || zone.id !== group.id),
-				{
-					origin: "custom",
-					id: group.id,
-					label: group.label,
-					action: normalizedAction,
-					property: normalizedProperty,
-					value: normalizedAction === DEFAULT_ZONE_ACTION ? value : "",
-					updateMode,
-					valueType,
-					color,
+			{
+				origin: "custom",
+				id: group.id,
+				label: group.label,
+				action: normalizedAction,
+				dragOutAction: normalizedDragOut,
+				property: normalizedProperty,
+				value: normalizedAction === DEFAULT_ZONE_ACTION ? value : "",
+				updateMode,
+				valueType,
+				color,
 			},
 		]);
 		this.scheduleRender();
@@ -899,6 +941,17 @@ export class CanvasBasesView extends BasesView {
 		return Object.fromEntries(
 			ZONE_VALUE_TYPES.map((type) => [type, labels[type]])
 		) as Record<CanvasBasesZoneValueType, string>;
+	}
+
+	private getActiveGroupDragOutActionOptions(): Record<CanvasBasesZoneDragOutAction, string> {
+		const labels: Record<CanvasBasesZoneDragOutAction, string> = {
+			none: this.t("view.group.dragOutActionNone"),
+			return: this.t("view.group.dragOutActionReturn"),
+		};
+
+		return Object.fromEntries(
+			ZONE_DRAG_OUT_ACTIONS.map((action) => [action, labels[action]])
+		) as Record<CanvasBasesZoneDragOutAction, string>;
 	}
 
 	private getVaultPropertyOptions(): string[] {
@@ -1100,8 +1153,80 @@ export class CanvasBasesView extends BasesView {
 		this.registerDomEvent(this.rootEl, "focusin", () => {
 			this.plugin.setActiveView(this);
 		});
-		this.registerDomEvent(this.rootEl, "pointerdown", () => {
-			this.plugin.setActiveView(this);
+		this.registerDomEvent(
+			this.rootEl,
+			"pointerdown",
+			(event) => {
+				this.plugin.setActiveView(this);
+				const rootEl = this.rootEl;
+				if (!rootEl) return;
+				const doc = rootEl.ownerDocument;
+				const activeEl = doc.activeElement;
+				if (activeEl instanceof HTMLElement && !rootEl.contains(activeEl)) {
+					activeEl.blur();
+				}
+				if (!isEditableTarget(event.target)) {
+					rootEl.focus({ preventScroll: true });
+					const win = doc.defaultView;
+					if (win) {
+						const clientX = event.clientX;
+						const clientY = event.clientY;
+						const button = event.button;
+						const buttons = event.buttons;
+						win.setTimeout(() => {
+							if (event.defaultPrevented && rootEl.isConnected) {
+								rootEl.dispatchEvent(
+									new MouseEvent("mousedown", {
+										bubbles: true,
+										cancelable: true,
+										clientX,
+										clientY,
+										button,
+										buttons,
+									})
+								);
+							}
+						}, 0);
+					}
+				}
+			},
+			{ capture: true }
+		);
+		this.registerDomEvent(this.rootEl, "keydown", (event) => {
+			if (event.ctrlKey || event.metaKey || event.altKey) return;
+			if (isEditableTarget(event.target)) return;
+
+			if (event.code === "Space" || event.key === " ") {
+				event.preventDefault();
+				if (!this.isSpacePanning) {
+					this.isSpacePanning = true;
+					this.updateCanvasToolButtons();
+				}
+				return;
+			}
+
+			const lower = event.key.toLowerCase();
+			if (lower === "h") {
+				event.preventDefault();
+				this.setCanvasTool("hand");
+			} else if (lower === "v") {
+				event.preventDefault();
+				this.setCanvasTool("select");
+			}
+		});
+		this.registerDomEvent(this.rootEl, "keyup", (event) => {
+			if (event.code === "Space" || event.key === " ") {
+				if (this.isSpacePanning) {
+					this.isSpacePanning = false;
+					this.updateCanvasToolButtons();
+				}
+			}
+		});
+		this.registerDomEvent(this.rootEl, "blur", () => {
+			if (this.isSpacePanning) {
+				this.isSpacePanning = false;
+				this.updateCanvasToolButtons();
+			}
 		});
 	}
 
@@ -1126,6 +1251,10 @@ export class CanvasBasesView extends BasesView {
 	private cancelScheduledWork(): void {
 		this.cancelRenderFrame();
 		this.cancelVirtualRenderFrame();
+		if (this.realignTimer !== null) {
+			window.clearTimeout(this.realignTimer);
+			this.realignTimer = null;
+		}
 	}
 
 	private cancelRenderFrame(): void {
@@ -1345,23 +1474,26 @@ export class CanvasBasesView extends BasesView {
 					title: this.t("view.group.zoneTitle"),
 					t: (key, params) => this.t(key, params),
 					labelLabel: this.t("view.group.label"),
-					actionLabel: this.t("view.group.action"),
-					propertyLabel: this.t("view.group.property"),
-					valueLabel: this.t("view.group.value"),
-					updateModeLabel: this.t("view.group.updateMode"),
-					valueTypeLabel: this.t("view.group.valueType"),
-					colorLabel: this.t("view.group.color"),
-					initialLabel: this.t("view.group.defaultZoneName"),
-					initialAction: DEFAULT_ZONE_ACTION,
-					initialProperty: "note.status",
-					initialValue: "",
-					initialUpdateMode: DEFAULT_ZONE_UPDATE_MODE,
-					initialValueType: DEFAULT_ZONE_VALUE_TYPE,
-					initialColor: DEFAULT_ACTIVE_GROUP_COLOR,
-					actionOptions: this.getActiveGroupActionOptions(),
-					propertyOptions: this.getActiveGroupPropertyOptions(),
-					updateModeOptions: this.getActiveGroupUpdateModeOptions(),
-					valueTypeOptions: this.getActiveGroupValueTypeOptions(),
+				actionLabel: this.t("view.group.action"),
+				propertyLabel: this.t("view.group.property"),
+				valueLabel: this.t("view.group.value"),
+				updateModeLabel: this.t("view.group.updateMode"),
+				valueTypeLabel: this.t("view.group.valueType"),
+				dragOutActionLabel: this.t("view.group.dragOutAction"),
+				colorLabel: this.t("view.group.color"),
+				initialLabel: this.t("view.group.defaultZoneName"),
+				initialAction: DEFAULT_ZONE_ACTION,
+				initialProperty: "note.status",
+				initialValue: "",
+				initialUpdateMode: DEFAULT_ZONE_UPDATE_MODE,
+				initialValueType: DEFAULT_ZONE_VALUE_TYPE,
+				initialDragOutAction: DEFAULT_ZONE_DRAG_OUT_ACTION,
+				initialColor: DEFAULT_ACTIVE_GROUP_COLOR,
+				actionOptions: this.getActiveGroupActionOptions(),
+				propertyOptions: this.getActiveGroupPropertyOptions(),
+				updateModeOptions: this.getActiveGroupUpdateModeOptions(),
+				valueTypeOptions: this.getActiveGroupValueTypeOptions(),
+				dragOutActionOptions: this.getActiveGroupDragOutActionOptions(),
 				submitLabel: this.t("view.group.createZone"),
 				cancelLabel: this.t("common.cancel"),
 			},
@@ -1468,6 +1600,10 @@ export class CanvasBasesView extends BasesView {
 					id,
 					label,
 					action,
+					dragOutAction:
+						action === DEFAULT_ZONE_ACTION
+							? normalizeZoneDragOutAction(settings.dragOutAction)
+							: DEFAULT_ZONE_DRAG_OUT_ACTION,
 					property,
 					value: action === DEFAULT_ZONE_ACTION ? settings.value : "",
 					updateMode: settings.updateMode,
@@ -1646,10 +1782,10 @@ export class CanvasBasesView extends BasesView {
 
 		return {
 			x: clampCoordinate(
-				(viewportEl.scrollLeft + viewportEl.clientWidth / 2) / this.zoom - width / 2
+				(-this.panX + viewportEl.clientWidth / 2) / this.zoom - width / 2
 			),
 			y: clampCoordinate(
-				(viewportEl.scrollTop + viewportEl.clientHeight / 2) / this.zoom - height / 2
+				(-this.panY + viewportEl.clientHeight / 2) / this.zoom - height / 2
 			),
 			width,
 			height,
@@ -1679,6 +1815,7 @@ export class CanvasBasesView extends BasesView {
 			this.setNodePositions(initializedTextCards.positions);
 			snapshot = initializedTextCards.snapshot;
 		}
+		snapshot = this.alignSnapshotPositionsIfNeeded(snapshot, options);
 
 		const relationships = collectRelationships(this.app, snapshot, options);
 		const genericEdgeRelationships = buildEdgeRelationshipMap(relationships);
@@ -1737,7 +1874,7 @@ export class CanvasBasesView extends BasesView {
 		planeEl.style.setProperty("width", `${bounds.width}px`);
 		planeEl.style.setProperty("height", `${bounds.height}px`);
 
-		this.restoreViewportState(initialViewportState);
+		this.restoreViewportState(initialViewportState, nodes);
 		this.canvasRenderState = {
 			allNodes: nodes,
 			allEdges: initialEdges,
@@ -1761,9 +1898,7 @@ export class CanvasBasesView extends BasesView {
 		this.renderVirtualCanvas();
 		this.renderCanvasControls(containerEl);
 		this.registerPanHandlers(viewportEl);
-		this.registerDomEvent(viewportEl, "scroll", () => {
-			this.scheduleVirtualCanvasRender();
-		});
+		this.updateCanvasToolButtons();
 		this.applyZoom();
 		void this.hydrateTaskNotes(
 			snapshot,
@@ -1903,8 +2038,8 @@ export class CanvasBasesView extends BasesView {
 
 	private getViewportMetrics(viewportEl: HTMLElement): CanvasViewportMetrics {
 		return {
-			scrollLeft: viewportEl.scrollLeft,
-			scrollTop: viewportEl.scrollTop,
+			scrollLeft: -this.panX,
+			scrollTop: -this.panY,
 			clientWidth: viewportEl.clientWidth,
 			clientHeight: viewportEl.clientHeight,
 		};
@@ -1981,15 +2116,14 @@ export class CanvasBasesView extends BasesView {
 			state.latestClientY
 		);
 		if (velocity.x !== 0 || velocity.y !== 0) {
-			const previousScrollLeft = state.viewportEl.scrollLeft;
-			const previousScrollTop = state.viewportEl.scrollTop;
-			state.viewportEl.scrollLeft += (velocity.x * elapsedMs) / 1000;
-			state.viewportEl.scrollTop += (velocity.y * elapsedMs) / 1000;
-			const didScroll =
-				state.viewportEl.scrollLeft !== previousScrollLeft ||
-				state.viewportEl.scrollTop !== previousScrollTop;
+			const previousPanX = this.panX;
+			const previousPanY = this.panY;
+			this.panX -= (velocity.x * elapsedMs) / 1000;
+			this.panY -= (velocity.y * elapsedMs) / 1000;
+			const didScroll = this.panX !== previousPanX || this.panY !== previousPanY;
 
 			if (didScroll) {
+				this.applyZoom();
 				this.scheduleVirtualCanvasRender();
 				this.updateActiveEdgeScrolledInteraction(state);
 			}
@@ -2049,31 +2183,17 @@ export class CanvasBasesView extends BasesView {
 	): LinkPoint {
 		const rect = viewportEl.getBoundingClientRect();
 		return {
-			x: this.getEdgeScrollAxisVelocity(
-				clientX,
-				rect.left,
-				rect.right,
-				viewportEl.scrollLeft,
-				Math.max(0, viewportEl.scrollWidth - viewportEl.clientWidth)
-			),
-			y: this.getEdgeScrollAxisVelocity(
-				clientY,
-				rect.top,
-				rect.bottom,
-				viewportEl.scrollTop,
-				Math.max(0, viewportEl.scrollHeight - viewportEl.clientHeight)
-			),
+			x: this.getEdgeScrollAxisVelocity(clientX, rect.left, rect.right),
+			y: this.getEdgeScrollAxisVelocity(clientY, rect.top, rect.bottom),
 		};
 	}
 
 	private getEdgeScrollAxisVelocity(
 		pointerPosition: number,
 		min: number,
-		max: number,
-		scrollPosition: number,
-		maxScrollPosition: number
+		max: number
 	): number {
-		if (pointerPosition < min + EDGE_SCROLL_ZONE && scrollPosition > 0) {
+		if (pointerPosition < min + EDGE_SCROLL_ZONE) {
 			const proximity = clampNumber(
 				(EDGE_SCROLL_ZONE - (pointerPosition - min)) / EDGE_SCROLL_ZONE,
 				0,
@@ -2082,7 +2202,7 @@ export class CanvasBasesView extends BasesView {
 			return -EDGE_SCROLL_MAX_SPEED * proximity * proximity;
 		}
 
-		if (pointerPosition > max - EDGE_SCROLL_ZONE && scrollPosition < maxScrollPosition) {
+		if (pointerPosition > max - EDGE_SCROLL_ZONE) {
 			const proximity = clampNumber(
 				(EDGE_SCROLL_ZONE - (max - pointerPosition)) / EDGE_SCROLL_ZONE,
 				0,
@@ -2803,6 +2923,7 @@ export class CanvasBasesView extends BasesView {
 					valueLabel: this.t("view.group.value"),
 					updateModeLabel: this.t("view.group.updateMode"),
 					valueTypeLabel: this.t("view.group.valueType"),
+					dragOutActionLabel: this.t("view.group.dragOutAction"),
 					colorLabel: this.t("view.group.color"),
 					initialLabel: zone?.label ?? group.label,
 					initialAction: zone?.action ?? DEFAULT_ZONE_ACTION,
@@ -2810,11 +2931,13 @@ export class CanvasBasesView extends BasesView {
 					initialValue: zone?.value ?? "",
 					initialUpdateMode: zone?.updateMode ?? DEFAULT_ZONE_UPDATE_MODE,
 					initialValueType: zone?.valueType ?? DEFAULT_ZONE_VALUE_TYPE,
+					initialDragOutAction: zone?.dragOutAction ?? DEFAULT_ZONE_DRAG_OUT_ACTION,
 					initialColor: zone?.color ?? DEFAULT_ACTIVE_GROUP_COLOR,
 					actionOptions: this.getActiveGroupActionOptions(),
 					propertyOptions: this.getActiveGroupPropertyOptions(),
 					updateModeOptions: this.getActiveGroupUpdateModeOptions(),
 					valueTypeOptions: this.getActiveGroupValueTypeOptions(),
+					dragOutActionOptions: this.getActiveGroupDragOutActionOptions(),
 				submitLabel: this.t("view.group.saveActiveGroup"),
 				cancelLabel: this.t("common.cancel"),
 			},
@@ -2826,6 +2949,7 @@ export class CanvasBasesView extends BasesView {
 						settings.value,
 						settings.updateMode,
 					settings.valueType,
+					settings.dragOutAction ?? DEFAULT_ZONE_DRAG_OUT_ACTION,
 					settings.color
 				);
 			}
@@ -2846,17 +2970,20 @@ export class CanvasBasesView extends BasesView {
 					valueLabel: this.t("view.group.value"),
 					updateModeLabel: this.t("view.group.updateMode"),
 					valueTypeLabel: this.t("view.group.valueType"),
+					dragOutActionLabel: this.t("view.group.dragOutAction"),
 					colorLabel: this.t("view.group.color"),
 					initialAction: DEFAULT_ZONE_ACTION,
 					initialProperty: group.property,
 					initialValue: group.value,
 					initialUpdateMode: zone?.updateMode ?? DEFAULT_ZONE_UPDATE_MODE,
 					initialValueType: zone?.valueType ?? DEFAULT_ZONE_VALUE_TYPE,
+					initialDragOutAction: zone?.dragOutAction ?? DEFAULT_ZONE_DRAG_OUT_ACTION,
 					initialColor: zone?.color ?? DEFAULT_ACTIVE_GROUP_COLOR,
 					actionOptions: this.getActiveGroupActionOptions(),
 					propertyOptions: this.getActiveGroupPropertyOptions(),
 					updateModeOptions: this.getActiveGroupUpdateModeOptions(),
 					valueTypeOptions: this.getActiveGroupValueTypeOptions(),
+					dragOutActionOptions: this.getActiveGroupDragOutActionOptions(),
 				submitLabel: this.t("view.group.saveActiveGroup"),
 					cancelLabel: this.t("common.cancel"),
 					readOnlyPropertyAndValue: true,
@@ -2867,6 +2994,7 @@ export class CanvasBasesView extends BasesView {
 					group,
 					settings.updateMode,
 					settings.valueType,
+					settings.dragOutAction ?? DEFAULT_ZONE_DRAG_OUT_ACTION,
 					settings.color
 				);
 			}
@@ -3812,9 +3940,11 @@ export class CanvasBasesView extends BasesView {
 	): void {
 		const cardEl = this.canvasNodeElements.get(getFileNodeId(taskCard.path));
 		if (!cardEl) return;
+		const options = this.getMaterializeOptions();
 		const visibleKinds = this.getVisibleTaskPropertyKinds(entry);
 
 		cardEl.addClass("is-tasknotes-task");
+		cardEl.toggleClass("is-tasknotes-kanban-card", options.taskNotesShowActions);
 		cardEl.toggleClass("is-tasknotes-completed", taskCard.isCompleted);
 		cardEl.toggleClass("is-tasknotes-archived", taskCard.isArchived);
 		cardEl.toggleClass("is-tasknotes-blocked", taskCard.isBlocked);
@@ -3832,8 +3962,26 @@ export class CanvasBasesView extends BasesView {
 		}
 
 		cardEl.querySelector(".canvas-bases-canvas-task")?.remove();
+		cardEl.querySelector(".canvas-bases-kanban-card__status-btn")?.remove();
+		cardEl.querySelector(".canvas-bases-kanban-card__header-actions")?.remove();
+		cardEl.querySelector(".canvas-bases-kanban-card__pills")?.remove();
+
 		const pathEl = cardEl.querySelector(".canvas-bases-canvas-file__path");
 		if (!(pathEl instanceof HTMLElement)) return;
+
+		if (options.taskNotesShowActions) {
+			const headerEl = cardEl.querySelector(".canvas-bases-canvas-file__header");
+			if (headerEl instanceof HTMLElement) {
+				this.renderKanbanHeaderControls(headerEl, cardEl, taskCard);
+			}
+			const renderedKinds = new Set<CanvasBasesTaskPropertyKind>(["status", "priority"]);
+			const pillsEl = this.createKanbanPillsElement(taskCard, visibleKinds, renderedKinds);
+			this.removeGenericTaskProperties(cardEl, renderedKinds);
+			if (pillsEl) {
+				pathEl.insertAdjacentElement("afterend", pillsEl);
+			}
+			return;
+		}
 
 		const taskEl = createDiv({ cls: "canvas-bases-canvas-task" });
 		const primaryEl = taskEl.createDiv({ cls: "canvas-bases-canvas-task__primary" });
@@ -3865,20 +4013,389 @@ export class CanvasBasesView extends BasesView {
 		pathEl.insertAdjacentElement("afterend", taskEl);
 	}
 
+	private renderKanbanHeaderControls(
+		headerEl: HTMLElement,
+		cardEl: HTMLElement,
+		taskCard: CanvasBasesTaskCard
+	): void {
+		const statusConfig = this.plugin.taskNotes.getStatusConfig(taskCard.status.value);
+		const statusBtn = createEl("button", {
+			cls: "canvas-bases-kanban-card__status-btn",
+			attr: {
+				"aria-label": `${this.t("view.kanban.statusLabel")}: ${statusConfig?.label ?? taskCard.status.label}`,
+				type: "button",
+			},
+		});
+		const statusIcon =
+			statusConfig?.icon ?? (taskCard.isCompleted ? "lucide-check-circle-2" : "lucide-circle");
+		setIcon(statusBtn, statusIcon);
+		const statusColor = statusConfig?.color || taskCard.status.color;
+		if (statusColor) {
+			statusBtn.style.setProperty("--canvas-bases-kanban-status-color", statusColor);
+		}
+		setTooltip(statusBtn, this.t("view.tooltips.changeStatus"));
+		statusBtn.addEventListener("pointerdown", (event) => {
+			event.stopPropagation();
+		});
+		statusBtn.addEventListener("dblclick", (event) => {
+			event.stopPropagation();
+		});
+		statusBtn.addEventListener("click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			if (Keymap.isModEvent(event)) {
+				const action = taskCard.isCompleted ? "task.uncomplete" : "task.complete";
+				void this.plugin.taskNotes.runZoneAction(taskCard.path, action).then(() => {
+					void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+				});
+				return;
+			}
+			this.openKanbanStatusMenu(event, taskCard);
+		});
+
+		const titleEl = headerEl.querySelector(".canvas-bases-canvas-file__title");
+		if (titleEl) {
+			headerEl.insertBefore(statusBtn, titleEl);
+		} else {
+			headerEl.prepend(statusBtn);
+		}
+
+		const actionsEl = createDiv({ cls: "canvas-bases-kanban-card__header-actions" });
+		const priorityConfig = this.plugin.taskNotes.getPriorityConfig(taskCard.priority.value);
+		const priorityBtn = actionsEl.createEl("button", {
+			cls: "canvas-bases-kanban-card__icon-btn canvas-bases-kanban-card__priority-btn",
+			attr: {
+				"aria-label": `${this.t("view.kanban.priorityLabel")}: ${priorityConfig?.label ?? taskCard.priority.label}`,
+				type: "button",
+			},
+		});
+		setIcon(priorityBtn, priorityConfig?.icon ?? "lucide-flag");
+		const priorityColor = priorityConfig?.color || taskCard.priority.color;
+		if (priorityColor) {
+			priorityBtn.style.setProperty("--canvas-bases-kanban-priority-color", priorityColor);
+		}
+		setTooltip(priorityBtn, this.t("view.tooltips.changePriority"));
+		priorityBtn.addEventListener("pointerdown", (event) => {
+			event.stopPropagation();
+		});
+		priorityBtn.addEventListener("dblclick", (event) => {
+			event.stopPropagation();
+		});
+		priorityBtn.addEventListener("click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			this.openKanbanPriorityMenu(event, taskCard);
+		});
+
+		const pomodoroState = this.plugin.taskNotes.getPomodoroState();
+		const isPomodoroActive = pomodoroState.activeTaskPath === taskCard.path;
+		cardEl.toggleClass("is-pomodoro-active", isPomodoroActive);
+		const pomodoroBtn = actionsEl.createEl("button", {
+			cls: `canvas-bases-kanban-card__icon-btn canvas-bases-kanban-card__pomodoro-btn${
+				isPomodoroActive ? " is-pomodoro-active" : ""
+			}`,
+			attr: {
+				"aria-label": this.t(
+					isPomodoroActive ? "view.tooltips.openPomodoro" : "view.tooltips.startPomodoro"
+				),
+				type: "button",
+			},
+		});
+		setIcon(pomodoroBtn, isPomodoroActive ? "lucide-external-link" : "lucide-timer");
+		setTooltip(
+			pomodoroBtn,
+			this.t(isPomodoroActive ? "view.tooltips.openPomodoro" : "view.tooltips.startPomodoro")
+		);
+		pomodoroBtn.addEventListener("pointerdown", (event) => {
+			event.stopPropagation();
+		});
+		pomodoroBtn.addEventListener("dblclick", (event) => {
+			event.stopPropagation();
+		});
+		pomodoroBtn.addEventListener("click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			if (isPomodoroActive) {
+				void this.plugin.taskNotes.openPomodoroView();
+				return;
+			}
+			void this.plugin.taskNotes.runZoneAction(taskCard.path, "pomodoro.start").then(() => {
+				void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+			});
+		});
+
+		const insertBeforeEl =
+			headerEl.querySelector(".canvas-bases-canvas-link-handle") ??
+			headerEl.querySelector(".canvas-bases-canvas-card-action");
+		if (insertBeforeEl) {
+			headerEl.insertBefore(actionsEl, insertBeforeEl);
+		} else {
+			headerEl.appendChild(actionsEl);
+		}
+	}
+
+	private createKanbanPillsElement(
+		taskCard: CanvasBasesTaskCard,
+		visibleKinds: Set<CanvasBasesTaskPropertyKind>,
+		renderedKinds: Set<CanvasBasesTaskPropertyKind>
+	): HTMLElement | null {
+		const pillsEl = createDiv({ cls: "canvas-bases-kanban-card__pills" });
+		let count = 0;
+
+		if (taskCard.isTracking) {
+			const badge = taskCard.badges.find((item) => item.kind === "activeTimeTracking");
+			const pill = pillsEl.createDiv({
+				cls: "canvas-bases-kanban-card__pill is-static is-tracking",
+			});
+			setIcon(pill.createSpan({ cls: "canvas-bases-kanban-card__pill-icon" }), "lucide-play-circle");
+			pill.createSpan({ text: badge?.value ?? badge?.label ?? "" });
+			renderedKinds.add("activeTimeTracking");
+			count++;
+		}
+
+		if (visibleKinds.has("scheduled") || Boolean(taskCard.scheduled)) {
+			const scheduledBtn = pillsEl.createEl("button", {
+				cls: `canvas-bases-kanban-card__pill${taskCard.scheduled ? "" : " is-empty"}`,
+				attr: { type: "button" },
+			});
+			setIcon(
+				scheduledBtn.createSpan({ cls: "canvas-bases-kanban-card__pill-icon" }),
+				"lucide-calendar"
+			);
+			scheduledBtn.createSpan({
+				text: taskCard.scheduled || this.t("view.kanban.scheduledPlaceholder"),
+			});
+			setTooltip(scheduledBtn, this.t("view.tooltips.setScheduledDate"));
+			this.bindKanbanPillEvents(scheduledBtn, () => {
+				void this.plugin.taskNotes.openTaskModal(taskCard.path, "scheduled", () => {
+					void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+				});
+			});
+			renderedKinds.add("scheduled");
+			count++;
+		}
+
+		if (visibleKinds.has("due") || Boolean(taskCard.due)) {
+			const dueBadge = taskCard.badges.find((item) => item.kind === "due");
+			const isOverdue = dueBadge?.tone === "danger";
+			const dueBtn = pillsEl.createEl("button", {
+				cls: `canvas-bases-kanban-card__pill${taskCard.due ? "" : " is-empty"}${
+					isOverdue ? " is-overdue" : ""
+				}`,
+				attr: { type: "button" },
+			});
+			setIcon(
+				dueBtn.createSpan({ cls: "canvas-bases-kanban-card__pill-icon" }),
+				"lucide-calendar-clock"
+			);
+			dueBtn.createSpan({
+				text: taskCard.due || this.t("view.kanban.duePlaceholder"),
+			});
+			setTooltip(dueBtn, this.t("view.tooltips.setDueDate"));
+			this.bindKanbanPillEvents(dueBtn, () => {
+				void this.plugin.taskNotes.openTaskModal(taskCard.path, "due", () => {
+					void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+				});
+			});
+			renderedKinds.add("due");
+			count++;
+		}
+
+		if (visibleKinds.has("timeEstimate") || (typeof taskCard.timeEstimate === "number" && taskCard.timeEstimate > 0)) {
+			const estimateBtn = pillsEl.createEl("button", {
+				cls: `canvas-bases-kanban-card__pill${taskCard.timeEstimate ? "" : " is-empty"}`,
+				attr: { type: "button" },
+			});
+			setIcon(
+				estimateBtn.createSpan({ cls: "canvas-bases-kanban-card__pill-icon" }),
+				"lucide-clock"
+			);
+			estimateBtn.createSpan({
+				text:
+					typeof taskCard.timeEstimate === "number" && taskCard.timeEstimate > 0
+						? this.formatKanbanDuration(taskCard.timeEstimate)
+						: this.t("view.kanban.timeEstimatePlaceholder"),
+			});
+			setTooltip(estimateBtn, this.t("view.tooltips.setTimeEstimate"));
+			this.bindKanbanPillEvents(estimateBtn, (event) => {
+				this.openKanbanDurationMenu(event, taskCard);
+			});
+			renderedKinds.add("timeEstimate");
+			count++;
+		}
+
+		for (const projectRef of taskCard.projects ?? []) {
+			const target = normalizeLinkText(projectRef);
+			if (!target) continue;
+			const label = target.split("/").pop()?.replace(/\.md$/iu, "") || target;
+			const projectBtn = pillsEl.createEl("button", {
+				cls: "canvas-bases-kanban-card__pill is-project",
+				attr: { type: "button" },
+			});
+			setIcon(
+				projectBtn.createSpan({ cls: "canvas-bases-kanban-card__pill-icon" }),
+				"lucide-folder"
+			);
+			projectBtn.createSpan({ text: label });
+			this.bindKanbanPillEvents(projectBtn, (event) => {
+				void this.app.workspace.openLinkText(target, taskCard.path, Keymap.isModEvent(event));
+			});
+			count++;
+		}
+
+		for (const badge of taskCard.badges) {
+			if (
+				badge.kind === "activeTimeTracking" ||
+				badge.kind === "due" ||
+				badge.kind === "scheduled" ||
+				badge.kind === "timeEstimate" ||
+				!visibleKinds.has(badge.kind)
+			) {
+				continue;
+			}
+			const pill = pillsEl.createDiv({
+				cls: `canvas-bases-kanban-card__pill is-static${badge.tone ? ` is-${badge.tone}` : ""}`,
+			});
+			pill.createSpan({ text: badge.value || badge.label });
+			renderedKinds.add(badge.kind);
+			count++;
+		}
+
+		return count > 0 ? pillsEl : null;
+	}
+
+	private bindKanbanPillEvents(
+		buttonEl: HTMLButtonElement,
+		onActivate: (event: MouseEvent) => void
+	): void {
+		buttonEl.addEventListener("pointerdown", (event) => {
+			event.stopPropagation();
+		});
+		buttonEl.addEventListener("dblclick", (event) => {
+			event.stopPropagation();
+		});
+		buttonEl.addEventListener("click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			onActivate(event);
+		});
+	}
+
+	private openKanbanStatusMenu(event: MouseEvent, taskCard: CanvasBasesTaskCard): void {
+		const options = this.plugin.taskNotes.getStatusOptions();
+		if (options.length === 0) return;
+
+		const menu = new Menu();
+		for (const option of options) {
+			menu.addItem((item) => {
+				item
+					.setTitle(option.label)
+					.setIcon(option.icon ?? (option.isCompleted ? "lucide-check-circle-2" : "lucide-circle"))
+					.setChecked(option.value === taskCard.status.value)
+					.onClick(() => {
+						void this.plugin.taskNotes
+							.setTaskFields(taskCard.path, { status: option.value })
+							.then(() => {
+								void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+							});
+					});
+			});
+		}
+		menu.showAtMouseEvent(event);
+	}
+
+	private openKanbanPriorityMenu(event: MouseEvent, taskCard: CanvasBasesTaskCard): void {
+		const options = this.plugin.taskNotes.getPriorityOptions();
+		if (options.length === 0) return;
+
+		const menu = new Menu();
+		for (const option of options) {
+			menu.addItem((item) => {
+				item
+					.setTitle(option.label)
+					.setIcon(option.icon ?? "lucide-flag")
+					.setChecked(option.value === taskCard.priority.value)
+					.onClick(() => {
+						void this.plugin.taskNotes
+							.setTaskFields(taskCard.path, { priority: option.value })
+							.then(() => {
+								void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+							});
+					});
+			});
+		}
+		menu.showAtMouseEvent(event);
+	}
+
+	private openKanbanDurationMenu(event: MouseEvent, taskCard: CanvasBasesTaskCard): void {
+		const menu = new Menu();
+		const presets = [15, 30, 45, 60, 90, 120, 180];
+		for (const minutes of presets) {
+			menu.addItem((item) => {
+				item
+					.setTitle(this.formatKanbanDuration(minutes))
+					.setIcon("lucide-clock")
+					.setChecked(taskCard.timeEstimate === minutes)
+					.onClick(() => {
+						void this.plugin.taskNotes
+							.setTaskFields(taskCard.path, { timeEstimate: minutes })
+							.then(() => {
+								void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+							});
+					});
+			});
+		}
+		if (typeof taskCard.timeEstimate === "number" && taskCard.timeEstimate > 0) {
+			menu.addSeparator();
+			menu.addItem((item) => {
+				item
+					.setTitle(this.t("view.kanban.clearTimeEstimate"))
+					.setIcon("lucide-x")
+					.onClick(() => {
+						void this.plugin.taskNotes
+							.setTaskFields(taskCard.path, { timeEstimate: null })
+							.then(() => {
+								void this.refreshRenderedTaskCardsForPaths([taskCard.path]);
+							});
+					});
+			});
+		}
+		menu.showAtMouseEvent(event);
+	}
+
+	private formatKanbanDuration(minutes: number): string {
+		if (minutes < 60) {
+			return this.t("view.kanban.minuteShort", { minutes });
+		}
+		const hours = Math.floor(minutes / 60);
+		const remainder = minutes % 60;
+		if (remainder === 0) {
+			return this.t("view.kanban.hourShort", { hours });
+		}
+		return `${this.t("view.kanban.hourShort", { hours })} ${this.t("view.kanban.minuteShort", {
+			minutes: remainder,
+		})}`;
+	}
+
 	private clearTaskCard(path: string): void {
 		const cardEl = this.canvasNodeElements.get(getFileNodeId(path));
 		if (!cardEl) return;
 
 		cardEl.classList.remove(
 			"is-tasknotes-task",
+			"is-tasknotes-kanban-card",
 			"is-tasknotes-completed",
 			"is-tasknotes-archived",
 			"is-tasknotes-blocked",
 			"is-tasknotes-blocking",
-			"is-tasknotes-tracking"
+			"is-tasknotes-tracking",
+			"is-pomodoro-active"
 		);
 		cardEl.style.removeProperty("--canvas-bases-task-status-color");
 		cardEl.querySelector(".canvas-bases-canvas-task")?.remove();
+		cardEl.querySelector(".canvas-bases-kanban-card__status-btn")?.remove();
+		cardEl.querySelector(".canvas-bases-kanban-card__header-actions")?.remove();
+		cardEl.querySelector(".canvas-bases-kanban-card__pills")?.remove();
 	}
 
 	private renderTaskBadge(
@@ -3974,16 +4491,30 @@ export class CanvasBasesView extends BasesView {
 		if (!viewportEl?.isConnected) return null;
 
 		return {
-			scrollLeft: viewportEl.scrollLeft,
-			scrollTop: viewportEl.scrollTop,
+			panX: this.panX,
+			panY: this.panY,
+			zoom: this.zoom,
 		};
 	}
 
-	private restoreViewportState(state: CanvasViewportState | null): void {
-		if (!state || !this.canvasViewportEl) return;
-
-		this.canvasViewportEl.scrollLeft = state.scrollLeft;
-		this.canvasViewportEl.scrollTop = state.scrollTop;
+	private restoreViewportState(
+		state: CanvasViewportState | null,
+		nodes: CanvasRenderableNode[] = []
+	): void {
+		if (state) {
+			this.panX = state.panX;
+			this.panY = state.panY;
+			this.zoom = clampZoom(state.zoom);
+			this.hasCameraInitialized = true;
+			return;
+		}
+		if (!this.hasCameraInitialized && nodes.length > 0) {
+			const minX = Math.min(...nodes.map((node) => node.x));
+			const minY = Math.min(...nodes.map((node) => node.y));
+			this.panX = minX < 0 ? 36 - minX * this.zoom : 36;
+			this.panY = minY < 0 ? 36 - minY * this.zoom : 36;
+			this.hasCameraInitialized = true;
+		}
 	}
 
 	private clearCanvasReferences(): void {
@@ -3997,6 +4528,8 @@ export class CanvasBasesView extends BasesView {
 		this.canvasWorldEl = null;
 		this.canvasPlaneEl = null;
 		this.zoomLabelEl = null;
+		this.selectToolBtnEl = null;
+		this.handToolBtnEl = null;
 		this.canvasBounds = null;
 		this.canvasRenderState = null;
 	}
@@ -4635,10 +5168,43 @@ export class CanvasBasesView extends BasesView {
 
 	private renderCanvasControls(containerEl: HTMLElement): void {
 		const controlsEl = containerEl.createDiv({ cls: "canvas-bases-canvas-controls" });
+		this.selectToolBtnEl = this.addCanvasControlButton(
+			controlsEl,
+			"lucide-mouse-pointer-2",
+			this.t("view.tooltips.selectTool"),
+			() => {
+				this.setCanvasTool("select");
+			}
+		);
+		this.handToolBtnEl = this.addCanvasControlButton(
+			controlsEl,
+			"lucide-hand",
+			this.t("view.tooltips.handTool"),
+			() => {
+				this.setCanvasTool("hand");
+			}
+		);
+		controlsEl.createDiv({ cls: "canvas-bases-canvas-controls-divider" });
 		this.addCanvasControlButton(controlsEl, "lucide-minus", this.t("view.tooltips.zoomOut"), () => {
 			this.setZoom(this.zoom - ZOOM_STEP);
 		});
-		this.zoomLabelEl = controlsEl.createDiv({ cls: "canvas-bases-canvas-zoom-label" });
+		const zoomButtonEl = controlsEl.createEl("button", {
+			cls: "canvas-bases-canvas-zoom-label",
+			attr: {
+				"aria-label": this.t("view.tooltips.resetZoom"),
+				type: "button",
+			},
+		});
+		setTooltip(zoomButtonEl, this.t("view.tooltips.resetZoom"));
+		this.registerDomEvent(zoomButtonEl, "pointerdown", (event) => {
+			event.stopPropagation();
+		});
+		this.registerDomEvent(zoomButtonEl, "click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			this.setZoom(1);
+		});
+		this.zoomLabelEl = zoomButtonEl;
 		this.addCanvasControlButton(controlsEl, "lucide-plus", this.t("view.tooltips.zoomIn"), () => {
 			this.setZoom(this.zoom + ZOOM_STEP);
 		});
@@ -4650,12 +5216,24 @@ export class CanvasBasesView extends BasesView {
 		});
 	}
 
+	private setCanvasTool(tool: "select" | "hand"): void {
+		this.canvasTool = tool;
+		this.updateCanvasToolButtons();
+	}
+
+	private updateCanvasToolButtons(): void {
+		const activeTool = this.isSpacePanning ? "hand" : this.canvasTool;
+		this.selectToolBtnEl?.toggleClass("is-active", activeTool === "select");
+		this.handToolBtnEl?.toggleClass("is-active", activeTool === "hand");
+		this.canvasViewportEl?.toggleClass("is-hand-tool", activeTool === "hand");
+	}
+
 	private addCanvasControlButton(
 		containerEl: HTMLElement,
 		icon: string,
 		label: string,
 		onClick: () => void
-	): void {
+	): HTMLButtonElement {
 		const buttonEl = containerEl.createEl("button", {
 			cls: "canvas-bases-canvas-control-button",
 			attr: {
@@ -4673,6 +5251,7 @@ export class CanvasBasesView extends BasesView {
 			event.stopPropagation();
 			onClick();
 		});
+		return buttonEl;
 	}
 
 	private addElementEvent<K extends keyof HTMLElementEventMap>(
@@ -4864,13 +5443,15 @@ export class CanvasBasesView extends BasesView {
 	}
 
 	private getPlanePoint(clientX: number, clientY: number): LinkPoint | null {
-		if (!this.canvasWorldEl) return null;
+		if (!this.canvasViewportEl) return null;
 
 		return getPlanePointFromClient(
 			clientX,
 			clientY,
-			this.canvasWorldEl.getBoundingClientRect(),
-			this.zoom
+			this.canvasViewportEl.getBoundingClientRect(),
+			this.zoom,
+			this.panX,
+			this.panY
 		);
 	}
 
@@ -4926,8 +5507,8 @@ export class CanvasBasesView extends BasesView {
 			pointerId: event.pointerId,
 			startClientX: event.clientX,
 			startClientY: event.clientY,
-			startScrollLeft: this.canvasViewportEl?.scrollLeft ?? 0,
-			startScrollTop: this.canvasViewportEl?.scrollTop ?? 0,
+			startPanX: this.panX,
+			startPanY: this.panY,
 			nodes,
 		};
 
@@ -4968,8 +5549,8 @@ export class CanvasBasesView extends BasesView {
 			pointerId: event.pointerId,
 			startClientX: event.clientX,
 			startClientY: event.clientY,
-			startScrollLeft: this.canvasViewportEl?.scrollLeft ?? 0,
-			startScrollTop: this.canvasViewportEl?.scrollTop ?? 0,
+			startPanX: this.panX,
+			startPanY: this.panY,
 			id: nodeId,
 			direction,
 			element,
@@ -4989,10 +5570,39 @@ export class CanvasBasesView extends BasesView {
 	}
 
 	private registerPanHandlers(viewportEl: HTMLElement): void {
+		this.registerDomEvent(
+			viewportEl,
+			"pointerdown",
+			(event) => {
+				if (
+					event.button === 1 ||
+					(event.button === 0 && (this.canvasTool === "hand" || this.isSpacePanning))
+				) {
+					this.startPan(event, viewportEl, true);
+					event.stopPropagation();
+				}
+			},
+			{ capture: true }
+		);
+		this.registerDomEvent(
+			viewportEl,
+			"click",
+			(event) => {
+				if (
+					this.canvasTool === "hand" ||
+					this.isSpacePanning ||
+					performance.now() < this.suppressNextPanClickUntil
+				) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+			},
+			{ capture: true }
+		);
 		this.registerDomEvent(viewportEl, "pointerdown", (event) => {
 			const action = getBoardPointerAction(event);
 			if (action === "pan") {
-				this.startPan(event, viewportEl);
+				this.startPan(event, viewportEl, false);
 				return;
 			}
 			if (action === "select") {
@@ -5002,19 +5612,40 @@ export class CanvasBasesView extends BasesView {
 		this.registerDomEvent(viewportEl, "contextmenu", (event) => {
 			this.openBoardContextMenu(event);
 		});
-		this.registerDomEvent(viewportEl, "wheel", (event) => {
-			if (!Keymap.isModEvent(event)) return;
-			event.preventDefault();
-			const direction = event.deltaY > 0 ? -1 : 1;
-			this.setZoom(this.zoom + direction * ZOOM_STEP, {
-				clientX: event.clientX,
-				clientY: event.clientY,
-			});
-		});
+		this.registerDomEvent(
+			viewportEl,
+			"wheel",
+			(event) => {
+				if (Keymap.isModEvent(event)) {
+					event.preventDefault();
+					const direction = event.deltaY > 0 ? -1 : 1;
+					this.setZoom(this.zoom + direction * ZOOM_STEP, {
+						clientX: event.clientX,
+						clientY: event.clientY,
+					});
+					return;
+				}
+				if (isScrollableInlineEditorTarget(event.target)) {
+					return;
+				}
+				event.preventDefault();
+				const deltaX = event.shiftKey && event.deltaX === 0 ? event.deltaY : event.deltaX;
+				this.panX -= deltaX;
+				this.panY -= event.deltaY;
+				this.applyZoom();
+				this.scheduleVirtualCanvasRender();
+			},
+			{ passive: false }
+		);
 	}
 
-	private startPan(event: PointerEvent, viewportEl: HTMLElement): void {
-		if (getBoardPointerAction(event) !== "pan" || isBoardInteractiveTarget(event.target)) return;
+	private startPan(event: PointerEvent, viewportEl: HTMLElement, forceHandPan: boolean): void {
+		if (
+			!forceHandPan &&
+			(getBoardPointerAction(event) !== "pan" || isBoardInteractiveTarget(event.target))
+		) {
+			return;
+		}
 
 		event.preventDefault();
 		this.clearDragListeners();
@@ -5022,8 +5653,9 @@ export class CanvasBasesView extends BasesView {
 			pointerId: event.pointerId,
 			startClientX: event.clientX,
 			startClientY: event.clientY,
-			startScrollLeft: viewportEl.scrollLeft,
-			startScrollTop: viewportEl.scrollTop,
+			startPanX: this.panX,
+			startPanY: this.panY,
+			moved: false,
 			viewportEl,
 		};
 		viewportEl.addClass("is-panning");
@@ -5271,6 +5903,9 @@ export class CanvasBasesView extends BasesView {
 				) {
 					continue;
 				}
+				if (targetGroup.action === DEFAULT_ZONE_ACTION && targetGroup.property) {
+					await this.snapshotBeforeZone(node.path, targetGroup.property);
+				}
 				const changed = await this.updateActiveGroupValue(node.path, targetGroup);
 				dataChanged ||= changed;
 				await this.plugin.interop.publishCanvasDrop({
@@ -5282,12 +5917,22 @@ export class CanvasBasesView extends BasesView {
 					zone: { id: targetGroup.id, label: targetGroup.label },
 					position: { x: node.position.x, y: node.position.y },
 				});
+			} else if (
+				node.sourceActiveGroup &&
+				node.sourceActiveGroup.action === DEFAULT_ZONE_ACTION &&
+				node.sourceActiveGroup.dragOutAction === "return"
+			) {
+				const returned = await this.returnZoneProperty(node.path, node.sourceActiveGroup);
+				dataChanged ||= returned;
 			}
 		}
 
 		if (dataChanged) {
 			this.taskEdgeCache = null;
+			this.scheduleAutoRealign();
 			this.scheduleRender();
+		} else {
+			this.scheduleAutoRealign();
 		}
 	}
 
@@ -5529,8 +6174,8 @@ export class CanvasBasesView extends BasesView {
 		}
 
 		const scrollDelta = this.getViewportScrollDelta(
-			this.dragState.startScrollLeft,
-			this.dragState.startScrollTop
+			this.dragState.startPanX,
+			this.dragState.startPanY
 		);
 		return this.getCanvasPointerDelta(
 			clientX - this.dragState.startClientX + scrollDelta.x,
@@ -5544,8 +6189,8 @@ export class CanvasBasesView extends BasesView {
 		}
 
 		const scrollDelta = this.getViewportScrollDelta(
-			this.resizeState.startScrollLeft,
-			this.resizeState.startScrollTop
+			this.resizeState.startPanX,
+			this.resizeState.startPanY
 		);
 		return this.getCanvasPointerDelta(
 			clientX - this.resizeState.startClientX + scrollDelta.x,
@@ -5553,12 +6198,12 @@ export class CanvasBasesView extends BasesView {
 		);
 	}
 
-	private getViewportScrollDelta(startScrollLeft: number, startScrollTop: number): LinkPoint {
+	private getViewportScrollDelta(startPanX: number, startPanY: number): LinkPoint {
 		if (!this.canvasViewportEl) return { x: 0, y: 0 };
 
 		return {
-			x: this.canvasViewportEl.scrollLeft - startScrollLeft,
-			y: this.canvasViewportEl.scrollTop - startScrollTop,
+			x: startPanX - this.panX,
+			y: startPanY - this.panY,
 		};
 	}
 
@@ -5572,16 +6217,23 @@ export class CanvasBasesView extends BasesView {
 	private handlePanMove(event: PointerEvent): void {
 		if (!this.panState || event.pointerId !== this.panState.pointerId) return;
 
-		this.panState.viewportEl.scrollLeft =
-			this.panState.startScrollLeft - (event.clientX - this.panState.startClientX);
-		this.panState.viewportEl.scrollTop =
-			this.panState.startScrollTop - (event.clientY - this.panState.startClientY);
+		const deltaX = event.clientX - this.panState.startClientX;
+		const deltaY = event.clientY - this.panState.startClientY;
+		if (Math.hypot(deltaX, deltaY) > 2) {
+			this.panState.moved = true;
+		}
+		this.panX = this.panState.startPanX + deltaX;
+		this.panY = this.panState.startPanY + deltaY;
+		this.applyZoom();
 		this.scheduleVirtualCanvasRender();
 	}
 
 	private handlePanEnd(event: PointerEvent): void {
 		if (!this.panState || event.pointerId !== this.panState.pointerId) return;
 
+		if (this.panState.moved) {
+			this.suppressNextPanClickUntil = performance.now() + 250;
+		}
 		this.panState.viewportEl.removeClass("is-panning");
 		this.clearDragListeners();
 	}
@@ -5719,75 +6371,426 @@ export class CanvasBasesView extends BasesView {
 		const zoom = clampZoom(nextZoom);
 		if (zoom === previousZoom) return;
 
-		let contentX: number | null = null;
-		let contentY: number | null = null;
-		let anchorX = 0;
-		let anchorY = 0;
-
 		if (viewportEl) {
 			const rect = viewportEl.getBoundingClientRect();
-			anchorX = anchor ? anchor.clientX - rect.left : viewportEl.clientWidth / 2;
-			anchorY = anchor ? anchor.clientY - rect.top : viewportEl.clientHeight / 2;
-			contentX = (viewportEl.scrollLeft + anchorX) / previousZoom;
-			contentY = (viewportEl.scrollTop + anchorY) / previousZoom;
+			const anchorX = anchor ? anchor.clientX - rect.left : viewportEl.clientWidth / 2;
+			const anchorY = anchor ? anchor.clientY - rect.top : viewportEl.clientHeight / 2;
+			const contentX = (anchorX - this.panX) / previousZoom;
+			const contentY = (anchorY - this.panY) / previousZoom;
+			this.panX = anchorX - contentX * zoom;
+			this.panY = anchorY - contentY * zoom;
 		}
 
 		this.zoom = zoom;
 		this.applyZoom();
-
-		if (viewportEl && contentX !== null && contentY !== null) {
-			viewportEl.scrollLeft = contentX * zoom - anchorX;
-			viewportEl.scrollTop = contentY * zoom - anchorY;
-		}
 		this.scheduleVirtualCanvasRender();
 	}
 
 	private fitCanvasToViewport(): void {
-		if (!this.canvasViewportEl || !this.canvasBounds) return;
+		const viewportEl = this.canvasViewportEl;
+		if (!viewportEl) return;
 
-		const widthRatio =
-			(this.canvasViewportEl.clientWidth - FIT_VIEW_PADDING) / this.canvasBounds.width;
-		const heightRatio =
-			(this.canvasViewportEl.clientHeight - FIT_VIEW_PADDING) / this.canvasBounds.height;
+		const positions = [...(this.canvasRenderState?.nodePositions.values() ?? [])];
+		if (positions.length === 0) {
+			this.resetCanvasView();
+			return;
+		}
+
+		const minX = Math.min(...positions.map((pos) => pos.x));
+		const minY = Math.min(...positions.map((pos) => pos.y));
+		const maxX = Math.max(...positions.map((pos) => pos.x + pos.width));
+		const maxY = Math.max(...positions.map((pos) => pos.y + pos.height));
+		const contentWidth = Math.max(1, maxX - minX);
+		const contentHeight = Math.max(1, maxY - minY);
+		const widthRatio = Math.max(0.1, (viewportEl.clientWidth - FIT_VIEW_PADDING) / contentWidth);
+		const heightRatio = Math.max(0.1, (viewportEl.clientHeight - FIT_VIEW_PADDING) / contentHeight);
 		this.zoom = clampZoom(Math.min(widthRatio, heightRatio, 1));
+		this.panX = viewportEl.clientWidth / 2 - ((minX + maxX) / 2) * this.zoom;
+		this.panY = viewportEl.clientHeight / 2 - ((minY + maxY) / 2) * this.zoom;
 		this.applyZoom();
-		this.canvasViewportEl.scrollLeft = 0;
-		this.canvasViewportEl.scrollTop = 0;
 		this.scheduleVirtualCanvasRender();
 	}
 
 	private resetCanvasView(): void {
 		this.zoom = 1;
+		this.panX = 36;
+		this.panY = 36;
 		this.applyZoom();
-		if (!this.canvasViewportEl) return;
-
-		this.canvasViewportEl.scrollLeft = 0;
-		this.canvasViewportEl.scrollTop = 0;
 		this.scheduleVirtualCanvasRender();
 	}
 
 	private applyZoom(): void {
-		if (!this.canvasWorldEl || !this.canvasPlaneEl || !this.canvasBounds) return;
+		if (!this.canvasViewportEl || !this.canvasPlaneEl || !this.canvasBounds) return;
 
 		this.canvasPlaneEl.style.setProperty("width", `${this.canvasBounds.width}px`);
 		this.canvasPlaneEl.style.setProperty("height", `${this.canvasBounds.height}px`);
-		this.canvasWorldEl.style.setProperty(
-			"width",
-			`${Math.ceil(this.canvasBounds.width * this.zoom)}px`
-		);
-		this.canvasWorldEl.style.setProperty(
-			"height",
-			`${Math.ceil(this.canvasBounds.height * Math.max(this.zoom, 1))}px`
-		);
-		this.canvasPlaneEl.style.setProperty("transform", `scale(${this.zoom})`);
+		this.canvasViewportEl.style.setProperty("--cb-pan-x", `${this.panX}px`);
+		this.canvasViewportEl.style.setProperty("--cb-pan-y", `${this.panY}px`);
+		this.canvasViewportEl.style.setProperty("--cb-zoom", String(this.zoom));
+		this.canvasViewportEl.style.setProperty("--cb-grid-size", `${Math.max(8, 24 * this.zoom)}px`);
 		this.zoomLabelEl?.setText(`${Math.round(this.zoom * 100)}%`);
 	}
 
 	private async resetLayout(): Promise<void> {
 		if (!this.config) return;
 
-		this.config.set(VIEW_CONFIG_KEYS.nodePositions, null);
+		const zones = this.getZones();
+		if (zones.length > 0) {
+			const currentPositions = this.getNodePositions();
+			const snapshot = this.getSnapshot();
+			const preserved: CanvasBasesNodePositionMap = {};
+			if (snapshot) {
+				for (const group of snapshot.groups) {
+					if (this.isActiveGroup(group) && currentPositions[group.id]) {
+						preserved[group.id] = currentPositions[group.id];
+					}
+				}
+				for (const manualGroup of snapshot.manualGroups) {
+					const nodeId = getManualGroupNodeId(manualGroup.id);
+					if (this.isManualGroupActive(manualGroup) && currentPositions[nodeId]) {
+						preserved[nodeId] = currentPositions[nodeId];
+					}
+				}
+			}
+			this.config.set(
+				VIEW_CONFIG_KEYS.nodePositions,
+				Object.keys(preserved).length > 0 ? preserved : null
+			);
+			this.scheduleAutoRealign();
+		} else {
+			this.config.set(VIEW_CONFIG_KEYS.nodePositions, null);
+		}
 		this.scheduleRender();
+	}
+
+	private getPreZoneState(): Record<string, Record<string, { existed: boolean; value?: unknown }>> {
+		if (!this.config) return {};
+		const raw = this.config.get(VIEW_CONFIG_KEYS.preZoneState);
+		if (!isRecord(raw)) return {};
+
+		const result: Record<string, Record<string, { existed: boolean; value?: unknown }>> = {};
+		for (const [path, propMap] of Object.entries(raw)) {
+			if (!isRecord(propMap)) continue;
+			const cleanMap: Record<string, { existed: boolean; value?: unknown }> = {};
+			for (const [propName, entry] of Object.entries(propMap)) {
+				if (isRecord(entry) && typeof entry.existed === "boolean") {
+					cleanMap[propName] = {
+						existed: entry.existed,
+						...(entry.existed ? { value: entry.value } : {}),
+					};
+				}
+			}
+			if (Object.keys(cleanMap).length > 0) {
+				result[path] = cleanMap;
+			}
+		}
+		return result;
+	}
+
+	private setPreZoneState(
+		state: Record<string, Record<string, { existed: boolean; value?: unknown }>>
+	): void {
+		if (!this.config) return;
+		this.config.set(
+			VIEW_CONFIG_KEYS.preZoneState,
+			Object.keys(state).length > 0 ? state : null
+		);
+	}
+
+	private async snapshotBeforeZone(path: string, property: string): Promise<void> {
+		const propertyName = toWritableNotePropertyName(property);
+		if (!propertyName) return;
+		const file = this.app.vault.getAbstractFileByPath(path);
+		if (!(file instanceof TFile)) return;
+
+		const state = this.getPreZoneState();
+		const pathState = state[path] ?? {};
+		if (Object.prototype.hasOwnProperty.call(pathState, propertyName)) {
+			return;
+		}
+
+		const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
+		const existed = Boolean(
+			frontmatter && Object.prototype.hasOwnProperty.call(frontmatter, propertyName)
+		);
+		const rawValue: unknown = existed && frontmatter ? frontmatter[propertyName] : undefined;
+		const clonedValue = isUnknownArray(rawValue)
+			? [...rawValue]
+			: isRecord(rawValue)
+				? { ...rawValue }
+				: rawValue;
+
+		pathState[propertyName] = {
+			existed,
+			...(existed ? { value: clonedValue } : {}),
+		};
+		state[path] = pathState;
+		this.setPreZoneState(state);
+	}
+
+	private async returnZoneProperty(path: string, group: ActiveGroupTarget): Promise<boolean> {
+		const propertyName = toWritableNotePropertyName(group.property);
+		if (!propertyName) return false;
+		const file = this.app.vault.getAbstractFileByPath(path);
+		if (!(file instanceof TFile) || !isCanvasBasesMarkdownFile(path, file)) {
+			return false;
+		}
+
+		const state = this.getPreZoneState();
+		const pathState = state[path];
+		if (!pathState || !Object.prototype.hasOwnProperty.call(pathState, propertyName)) {
+			return false;
+		}
+		const saved = pathState[propertyName];
+		const previousValue = saved?.existed ? saved.value : undefined;
+
+		try {
+			if (!(await this.flushInlineEditorsForPaths([path]))) {
+				new Notice(this.t("notices.resolveInlineEditorConflict"));
+				return false;
+			}
+
+			const taskUpdate = await this.plugin.taskNotes.restoreMappedProperty(
+				path,
+				group.property,
+				previousValue
+			);
+			if (taskUpdate === "unavailable") {
+				new Notice(this.t("notices.activeGroupTaskUpdateUnavailable"));
+				return false;
+			}
+			if (taskUpdate !== "updated") {
+				await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
+					if (!saved?.existed || typeof previousValue === "undefined") {
+						delete frontmatter[propertyName];
+					} else {
+						frontmatter[propertyName] = previousValue;
+					}
+				});
+			}
+
+			delete pathState[propertyName];
+			if (Object.keys(pathState).length === 0) {
+				delete state[path];
+			} else {
+				state[path] = pathState;
+			}
+			this.setPreZoneState(state);
+
+			await this.refreshInlineEditorsForPaths([path]);
+			new Notice(this.t("notices.activeGroupReturned", {
+				property: propertyName,
+			}));
+			return true;
+		} catch (error) {
+			new Notice(this.t("notices.couldNotUpdateActiveGroup", { message: getErrorMessage(error) }));
+			return false;
+		}
+	}
+
+	private scheduleAutoRealign(): void {
+		if (this.realignTimer !== null) {
+			window.clearTimeout(this.realignTimer);
+		}
+		this.realignTimer = window.setTimeout(() => {
+			this.realignTimer = null;
+			if (!this.dragState && !this.resizeState && !this.selectionState) {
+				this.scheduleRender();
+			}
+		}, 40);
+	}
+
+	private alignSnapshotPositionsIfNeeded(
+		snapshot: CanvasBasesViewSnapshot,
+		options: MaterializeOptions
+	): CanvasBasesViewSnapshot {
+		if (!this.config || this.dragState || this.resizeState || this.selectionState) {
+			return snapshot;
+		}
+
+		const storedPositions = this.getNodePositions();
+		const activeZones: Array<{
+			id: string;
+			property: string;
+			value: string;
+			updateMode: CanvasBasesZoneUpdateMode;
+			dataGroupMemberPaths?: Set<string>;
+			rect: CanvasBasesNodePosition;
+		}> = [];
+
+		for (const group of snapshot.groups) {
+			const target = this.getActiveGroupTargetForDataGroup(group);
+			if (!target || target.action !== DEFAULT_ZONE_ACTION || !target.property) continue;
+			const rect = storedPositions[target.id] ?? group.position;
+			if (!rect) continue;
+			activeZones.push({
+				id: target.id,
+				property: normalizeZoneProperty(target.property),
+				value: target.value,
+				updateMode: target.updateMode,
+				dataGroupMemberPaths: new Set(group.entries.map((entry) => entry.path)),
+				rect,
+			});
+		}
+
+		for (const manualGroup of snapshot.manualGroups) {
+			const target = this.getActiveGroupTargetForManualGroup(manualGroup);
+			if (!target || target.action !== DEFAULT_ZONE_ACTION || !target.property) continue;
+			const rect = storedPositions[target.id] ?? manualGroup.position;
+			if (!rect) continue;
+			activeZones.push({
+				id: target.id,
+				property: normalizeZoneProperty(target.property),
+				value: target.value,
+				updateMode: target.updateMode,
+				rect,
+			});
+		}
+
+		const uniqueProperties = new Set(activeZones.map((zone) => zone.property));
+		if (uniqueProperties.size !== 1 || activeZones.length === 0) {
+			return snapshot;
+		}
+
+		const targetProperty = [...uniqueProperties][0] ?? "";
+		const propName = toWritableNotePropertyName(targetProperty);
+		const zoneBuckets = new Map<string, CanvasBasesEntrySnapshot[]>();
+		for (const zone of activeZones) {
+			zoneBuckets.set(zone.id, []);
+		}
+		const unassigned: CanvasBasesEntrySnapshot[] = [];
+
+		for (const entry of getSnapshotEntries(snapshot)) {
+			const matchedZone = activeZones.find((zone) => {
+				if (zone.dataGroupMemberPaths) {
+					return zone.dataGroupMemberPaths.has(entry.path);
+				}
+				return this.entryMatchesZoneValue(entry, propName, targetProperty, zone.value, zone.updateMode);
+			});
+			if (matchedZone) {
+				zoneBuckets.get(matchedZone.id)?.push(entry);
+			} else {
+				unassigned.push(entry);
+			}
+		}
+
+		const nextPositions: CanvasBasesNodePositionMap = { ...storedPositions };
+		let changed = false;
+
+		for (const zone of activeZones) {
+			const entries = zoneBuckets.get(zone.id) ?? [];
+			const innerWidth = Math.max(options.nodeWidth, zone.rect.width - GROUP_PADDING * 2);
+			const columns = Math.max(
+				1,
+				Math.floor((innerWidth + NODE_GAP) / (options.nodeWidth + NODE_GAP))
+			);
+			const startX = zone.rect.x + GROUP_PADDING;
+			const startY = zone.rect.y + GROUP_HEADER_HEIGHT + GROUP_PADDING;
+			for (let index = 0; index < entries.length; index++) {
+				const entry = entries[index];
+				if (!entry) continue;
+				const nodeId = getFileNodeId(entry.path);
+				const current = nextPositions[nodeId] ?? entry.position;
+				const width = current?.width ?? options.nodeWidth;
+				const height = current?.height ?? options.nodeHeight;
+				const col = index % columns;
+				const row = Math.floor(index / columns);
+				const targetX = clampCoordinate(startX + col * (options.nodeWidth + NODE_GAP));
+				const targetY = clampCoordinate(startY + row * (height + NODE_GAP));
+				if (
+					!current ||
+					Math.abs(current.x - targetX) > 1 ||
+					Math.abs(current.y - targetY) > 1
+				) {
+					nextPositions[nodeId] = {
+						...(current ?? {}),
+						x: targetX,
+						y: targetY,
+						width,
+						height,
+					};
+					changed = true;
+				}
+			}
+		}
+
+		if (unassigned.length > 0) {
+			const minZoneX = Math.min(...activeZones.map((zone) => zone.rect.x));
+			const minZoneY = Math.min(...activeZones.map((zone) => zone.rect.y));
+			const maxZoneBottom = Math.max(
+				...activeZones.map((zone) => zone.rect.y + zone.rect.height)
+			);
+			const placeLeft = minZoneX >= options.nodeWidth + NODE_GAP * 2;
+			const colX = clampCoordinate(
+				placeLeft ? minZoneX - options.nodeWidth - NODE_GAP * 2 : minZoneX
+			);
+			let cursorY = clampCoordinate(placeLeft ? minZoneY : maxZoneBottom + NODE_GAP * 2);
+
+			for (const entry of unassigned) {
+				const nodeId = getFileNodeId(entry.path);
+				const current = nextPositions[nodeId] ?? entry.position;
+				const width = current?.width ?? options.nodeWidth;
+				const height = current?.height ?? options.nodeHeight;
+				if (
+					!current ||
+					Math.abs(current.x - colX) > 1 ||
+					Math.abs(current.y - cursorY) > 1
+				) {
+					nextPositions[nodeId] = {
+						...(current ?? {}),
+						x: colX,
+						y: cursorY,
+						width,
+						height,
+					};
+					changed = true;
+				}
+				cursorY += height + NODE_GAP;
+			}
+		}
+
+		if (!changed) {
+			return snapshot;
+		}
+
+		this.setNodePositions(nextPositions);
+		return applyStoredNodePositions(snapshot, nextPositions);
+	}
+
+	private entryMatchesZoneValue(
+		entry: CanvasBasesEntrySnapshot,
+		propName: string | null,
+		propertyId: string,
+		zoneValue: string,
+		updateMode: CanvasBasesZoneUpdateMode
+	): boolean {
+		const normalizedTarget = zoneValue.trim().toLowerCase();
+		const prop = entry.properties?.find(
+			(item) => normalizeZoneProperty(item.id) === propertyId || item.id === propName
+		);
+		let rawValue: unknown = prop?.text;
+
+		if (typeof rawValue === "undefined" || rawValue === "") {
+			const file = entry.file ?? this.app.vault.getAbstractFileByPath(entry.path);
+			if (file instanceof TFile && propName) {
+				const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
+				rawValue = frontmatter?.[propName];
+			}
+		}
+
+		if (updateMode === "clear") {
+			if (isUnknownArray(rawValue)) return rawValue.length === 0;
+			return toScalarString(rawValue).trim() === "";
+		}
+
+		if (!normalizedTarget) return false;
+		if (isUnknownArray(rawValue)) {
+			return rawValue.some((item) => toScalarString(item).trim().toLowerCase() === normalizedTarget);
+		}
+		if (rawValue === null || typeof rawValue === "undefined") {
+			return false;
+		}
+		return toScalarString(rawValue).trim().toLowerCase() === normalizedTarget;
 	}
 
 	private getNodePositions(): CanvasBasesNodePositionMap {
@@ -5940,6 +6943,7 @@ class ManualNoteSuggestModal extends FuzzySuggestModal<TFile> {
 interface ActiveGroupSettings {
 	label?: string;
 	action: CanvasBasesZoneAction;
+	dragOutAction?: CanvasBasesZoneDragOutAction;
 	property: string;
 	value: string;
 	updateMode: CanvasBasesZoneUpdateMode;
@@ -5952,6 +6956,7 @@ interface ActiveGroupSettingsModalOptions {
 	t: TranslateFn;
 	labelLabel?: string;
 	actionLabel: string;
+	dragOutActionLabel: string;
 	propertyLabel: string;
 	valueLabel: string;
 	updateModeLabel: string;
@@ -5959,12 +6964,14 @@ interface ActiveGroupSettingsModalOptions {
 	colorLabel: string;
 	initialLabel?: string;
 	initialAction: CanvasBasesZoneAction;
+	initialDragOutAction: CanvasBasesZoneDragOutAction;
 	initialProperty: string;
 	initialValue: string;
 	initialUpdateMode: CanvasBasesZoneUpdateMode;
 	initialValueType: CanvasBasesZoneValueType;
 	initialColor: string;
 	actionOptions: Record<string, string>;
+	dragOutActionOptions: Record<CanvasBasesZoneDragOutAction, string>;
 	propertyOptions: string[];
 	updateModeOptions: Record<CanvasBasesZoneUpdateMode, string>;
 	valueTypeOptions: Record<CanvasBasesZoneValueType, string>;
@@ -5979,6 +6986,7 @@ class ActiveGroupSettingsModal extends Modal {
 	private readonly onSubmit: (settings: ActiveGroupSettings) => void;
 	private label: string;
 	private action: CanvasBasesZoneAction;
+	private dragOutAction: CanvasBasesZoneDragOutAction;
 	private property: string;
 	private value: string;
 	private updateMode: CanvasBasesZoneUpdateMode;
@@ -6011,6 +7019,7 @@ class ActiveGroupSettingsModal extends Modal {
 		if (!Object.prototype.hasOwnProperty.call(options.actionOptions, this.action)) {
 			this.action = DEFAULT_ZONE_ACTION;
 		}
+		this.dragOutAction = normalizeZoneDragOutAction(options.initialDragOutAction);
 		for (const option of getFriendlyZonePropertyOptions(
 			options.propertyOptions,
 			options.t("settings.tasknotes.heading")
@@ -6154,6 +7163,16 @@ class ActiveGroupSettingsModal extends Modal {
 			});
 		valueTypeSetting.settingEl.addClass("canvas-bases-zone-modal__value-type-setting");
 		this.valueTypeSettingEl = valueTypeSetting.settingEl;
+		new Setting(ruleEl)
+			.setName(this.options.dragOutActionLabel)
+			.addDropdown((dropdown) => {
+				dropdown
+					.addOptions(this.options.dragOutActionOptions)
+					.setValue(this.dragOutAction)
+					.onChange((value) => {
+						this.dragOutAction = normalizeZoneDragOutAction(value);
+					});
+			});
 
 		const actionsEl = this.contentEl.createDiv({ cls: "canvas-bases-modal__actions" });
 		actionsEl
@@ -6297,6 +7316,10 @@ class ActiveGroupSettingsModal extends Modal {
 		this.onSubmit({
 			label: this.label.trim(),
 			action: normalizeZoneAction(this.action),
+			dragOutAction:
+				this.action === DEFAULT_ZONE_ACTION
+					? normalizeZoneDragOutAction(this.dragOutAction)
+					: DEFAULT_ZONE_DRAG_OUT_ACTION,
 			property,
 			value: this.action === DEFAULT_ZONE_ACTION ? this.value.trim() : "",
 			updateMode: normalizeZoneUpdateMode(this.updateMode),
@@ -6650,11 +7673,46 @@ function normalizeSize(value: unknown): number | null {
 }
 
 function clampCoordinate(value: number): number {
-	return Math.max(MIN_NODE_COORDINATE, Math.round(value));
+	return Math.round(value);
 }
 
 function clampResizeOrigin(value: number, max: number): number {
-	return Math.max(MIN_NODE_COORDINATE, Math.min(Math.round(value), Math.round(max)));
+	return Math.min(Math.round(value), Math.round(max));
+}
+
+function isScrollableInlineEditorTarget(target: EventTarget | null): boolean {
+	return (
+		target instanceof HTMLElement &&
+		Boolean(
+			target.closest(
+				[
+					".cm-scroller",
+					".canvas-bases-canvas-file__editor",
+					".canvas-bases-canvas-text-card__editor",
+					"textarea",
+				].join(", ")
+			)
+		)
+	);
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+	if (!(target instanceof HTMLElement)) return false;
+	if (target.isContentEditable) return true;
+	return Boolean(
+		target.closest(
+			[
+				"input",
+				"textarea",
+				"select",
+				"[contenteditable]",
+				".cm-editor",
+				".cm-content",
+				".canvas-bases-canvas-file__editor",
+				".canvas-bases-canvas-text-card__editor",
+			].join(", ")
+		)
+	);
 }
 
 function isRenderableCanvasNode(node: CanvasNode): node is CanvasRenderableNode {
@@ -7100,6 +8158,9 @@ function isNodeControlTarget(target: EventTarget | null): boolean {
 					".canvas-bases-canvas-link-handle",
 					".canvas-bases-canvas-file__editor",
 					".canvas-bases-canvas-text-card__editor",
+					".canvas-bases-kanban-card__status-btn",
+					".canvas-bases-kanban-card__icon-btn",
+					".canvas-bases-kanban-card__pill",
 				].join(", ")
 			)
 		)
@@ -7145,6 +8206,12 @@ function setSvgAttributes(
 	for (const [key, value] of Object.entries(attributes)) {
 		element.setAttribute(key, value);
 	}
+}
+
+function toScalarString(value: unknown): string {
+	if (typeof value === "string") return value;
+	if (typeof value === "number" || typeof value === "boolean") return String(value);
+	return "";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -3,6 +3,7 @@ import { VIEW_CONFIG_KEYS } from "../constants";
 import type {
 	CanvasBasesZoneAction,
 	CanvasBasesZoneConfig,
+	CanvasBasesZoneDragOutAction,
 	CanvasBasesZoneOrigin,
 	CanvasBasesZoneUpdateMode,
 	CanvasBasesZoneValueType,
@@ -11,6 +12,7 @@ import type {
 export const DEFAULT_ZONE_ACTION: CanvasBasesZoneAction = "set-property";
 export const DEFAULT_ZONE_UPDATE_MODE: CanvasBasesZoneUpdateMode = "replace";
 export const DEFAULT_ZONE_VALUE_TYPE: CanvasBasesZoneValueType = "auto";
+export const DEFAULT_ZONE_DRAG_OUT_ACTION: CanvasBasesZoneDragOutAction = "none";
 export const DEFAULT_ZONE_LABEL = "Zone";
 
 export const ZONE_ACTIONS = [
@@ -43,6 +45,11 @@ export const ZONE_VALUE_TYPES = [
 	"date",
 	"list",
 ] as const satisfies readonly CanvasBasesZoneValueType[];
+
+export const ZONE_DRAG_OUT_ACTIONS = [
+	"none",
+	"return",
+] as const satisfies readonly CanvasBasesZoneDragOutAction[];
 
 export function normalizeZones(value: unknown): CanvasBasesZoneConfig[] {
 	if (!Array.isArray(value)) return [];
@@ -77,6 +84,7 @@ export function setZones(config: BasesViewConfig, zones: CanvasBasesZoneConfig[]
 						value: zone.value,
 						updateMode: zone.updateMode,
 						valueType: zone.valueType,
+						...(zone.dragOutAction === "return" ? { dragOutAction: "return" } : {}),
 					}
 				: {}),
 			...(zone.color ? { color: zone.color } : {}),
@@ -115,6 +123,7 @@ function normalizeZone(value: unknown): CanvasBasesZoneConfig | null {
 
 	const label = typeof value.label === "string" ? value.label.trim() : "";
 	const color = normalizeZoneColor(value.color);
+	const dragOutAction = normalizeZoneDragOutAction(value.dragOutAction);
 
 	return {
 		origin,
@@ -124,6 +133,9 @@ function normalizeZone(value: unknown): CanvasBasesZoneConfig | null {
 		value: zoneValue ?? "",
 		updateMode: normalizeZoneUpdateMode(value.updateMode),
 		valueType: normalizeZoneValueType(value.valueType),
+		...(action === DEFAULT_ZONE_ACTION && dragOutAction === "return"
+			? { dragOutAction: "return" }
+			: {}),
 		...(color ? { color } : {}),
 	};
 }
@@ -148,6 +160,10 @@ export function normalizeZoneValueType(value: unknown): CanvasBasesZoneValueType
 	return typeof value === "string" && (ZONE_VALUE_TYPES as readonly string[]).includes(value)
 		? (value as CanvasBasesZoneValueType)
 		: DEFAULT_ZONE_VALUE_TYPE;
+}
+
+export function normalizeZoneDragOutAction(value: unknown): CanvasBasesZoneDragOutAction {
+	return value === "return" ? "return" : DEFAULT_ZONE_DRAG_OUT_ACTION;
 }
 
 export function normalizeZoneColor(value: unknown): string | undefined {

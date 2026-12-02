@@ -25,4 +25,18 @@ describe("Canvas Bases coordinate helpers", () => {
 			y: 200,
 		});
 	});
+
+	it("accounts for infinite camera pan offsets including negative plane coordinates", () => {
+		expect(getPlanePointFromClient(
+			146,
+			184,
+			{ left: 46, top: 84 },
+			2,
+			200,
+			-100
+		)).toEqual({
+			x: -50,
+			y: 100,
+		});
+	});
 });
