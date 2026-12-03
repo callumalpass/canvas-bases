@@ -12,10 +12,12 @@ export function getPlanePointFromClient(
 	clientX: number,
 	clientY: number,
 	origin: PlaneOrigin,
-	zoom: number
+	zoom: number,
+	panX = 0,
+	panY = 0
 ): PlanePoint {
 	return {
-		x: (clientX - origin.left) / zoom,
-		y: (clientY - origin.top) / zoom,
+		x: (clientX - origin.left - panX) / zoom,
+		y: (clientY - origin.top - panY) / zoom,
 	};
 }

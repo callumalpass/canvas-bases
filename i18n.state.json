@@ -104,6 +104,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "f7efaf11ca74bff80b17581030ab8ca33efa11da"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "067a265cd59df31d224fa42c8b5e0d386bcf03f0"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "dfe0fdf4e26a329b7f7fbbab02a518081a465010"
@@ -157,8 +161,8 @@
       "translation": "62995ce0ddce4972e03014f7f5a4618da2d7108f"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "f56e767db882495b54a451c3b30ac22d52a44ebc"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "8cad81db5805c12e9b1eacbc0bd8461934ba0d2d"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -720,6 +724,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "89b7957dae43b5c264cf9a6889b67259dadcda25"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "ab4aca2423f836d7db8ddba12114b78d2c9da25e"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "59004ae24503c1ed45c6cf6898d36296e164666a"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "a3ef5eea72ebf7e9addd87a2538a2432f6e26c72"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "e4596d60727f911996189b4d9f8aa6b3ccae2ca5"
@@ -824,6 +840,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "bc231de19eeb2943dc88cc23db6159e4f494faa9"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "e220ec008387818bc5edd4aec9bb0444652df757"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "edc6cfedff610fb2ee0d6fc72108a3af8a368a94"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "f31228aa8f05b381f99398da0967541488780d25"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "3c011dcc1d861489d4f4fbe8bb470050e8760da1"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "9c7f986acdf1c8d0d2bd92518e61a6bfaaab4072"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "fcd0b72662daec96e9a5a24e43ce54fb02610003"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "f75bd44cf19088e7370712d5812763c29733ab59"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "f4706852ad61a5af5b0aece29a3c1d5148d5c77e"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "29aa3a688529e074248870676308d69233ea8168"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "024f470ff4ddad3628982986acb2c1950af59865"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "bae7d5be70820ed56467bd9a63744e23b47bd711"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "c3ae74d4763f2029465abfeeec924b77d9d218e1"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "8ed466a99d062b21941d3a6dfd5e0f7cce55b60d"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "c130758890a0f3370388e3d8b81b65c383eb404a"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "f6e58177bf91035b324f33befd5bd05c413b54c1"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "7ab47a035ab0bf16f099114504046cb18953e2b6"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "b1603e91839f955ef1a2302990c4f0e3613abd46"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "8900a5ce62d1d63c208721c25b94aa4cf6a6f086"
@@ -843,6 +931,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "3b6987fb476eaf1157c0955b8d1b989ab84de2da"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "712946f3790f029f10f95f376ca719ddc7859ef0"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
@@ -1174,6 +1266,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "3def2ae6672292dd43b0cab6191749fd25243505"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "875702c7611b1695a2ad5e8fd7601cef12c8cbab"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "f8479185a1118f3d37221575ea747c4a0d49d5d0"
@@ -1227,8 +1323,8 @@
       "translation": "a9a6face35523d8014c73ef71f8b70917b66ca7d"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "9a17a766b0fc06d97b216e3dbc2393dee06f8d97"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "010fbfd77f2aae746dc8047157baddfbbb40e022"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -1790,6 +1886,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "0af6838bbf325d58dbfea00695a3470fbd19c278"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "524244f9089addb9844b96ba9676cd11e0b4386f"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "b25e19cf00161c8275effa751b8ddc15015bdd54"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "acae4db1e50ed7a50eb3aa68797a9bd4deac65be"
@@ -1894,6 +2002,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "ae1aa7e83228a4ea2859a2a5b78d76b7afe7080a"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "127a0f9fa978868fc5e05bb2e0fc9179ad737664"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "fed7bbd0e273eecce533e3ab9e5ba597ad8019f6"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "deb07a2f105c4c0f455bcfda9dea5fc705f392b3"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "7845f90c2794f6ffc80c26e698f11fcbe80b1197"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "8b05e56feb941657234dfd78bd03367462d94736"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "c34df107b9d510b645452768d1835460ba2337dd"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "dc9621215f915316683199e5787c48a4a7d65d5f"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "f385967d314e0f18ec67e0656c5d9c0449cb6579"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "912590ebaf2895ce8451d7fbdd2fd45532f39c1e"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "47ce110a6a6d45b6f835c9a8ea00b79e008ce876"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "87cf2a843e2e43a05edc326327fca7e1388bc196"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "48f9c9750a53cc8f910fa331f141f80f025af271"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "8b9a1caf4b255a7e321df3a0e0cb6e5a34b5b815"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "3ca2a6b6d8481b919cb1c059920513bfe2ba4a87"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "63ce53f49d6a41402697e08252fa53ff073aa067"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "75d49aceea135b5eb79e43ab0c3837f3c6cbb29a"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "b1603e91839f955ef1a2302990c4f0e3613abd46"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "2d6cf3e7bad0c3338506f40082c06414bd8922fc"
@@ -1913,6 +2093,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "be44e90cd415b66f7a1613d75a37ee6117a6f5a1"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "a8e311562400b8b2ba333b4d8cbe533242881e26"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
@@ -2244,6 +2428,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "c225fad1023bfe35fae9b21feffb6178579f1a19"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "e0cb0c264b2e2126432449a9ddefa1d52ba9d235"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "cb47fbfcbab30c26bfd5bc061fd9194932d698b4"
@@ -2297,8 +2485,8 @@
       "translation": "40ea7e7f04a89100a6debba1ef1416f9abd86285"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "07396e80f1781ef05634105cc3f7c15cbf3e6ab8"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "b28c357e9599169d34597ec91550105ee1fcb685"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -2860,6 +3048,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "145c4326e92bd951de43c1c9af9158c7b49a0d76"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "937e37400ed1860917d85116f5aedaecd138c034"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "03600b342684dc707c6b0cfac68c216fecbefb0d"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "92ba7ccff4ad96071aeadac8408cabde570c532f"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "811cb44f640187361b0479fd20455f1ceacf9405"
@@ -2964,6 +3164,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "3edccbcc22ece2db29b2d6b412beab1e19cb20b0"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "14acd1c418d83b2accbfe6d55240440a63abc1fa"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "2c53f4979cebb2d7211a60362af6f4448c2d47df"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "cd859988b3255f7f35edff1a281a544cd73883de"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "6e0bbf226bc8c7976abcaf2271a5e06d22c5bddd"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "98c1882299ab5ba2117e84c997ef83172c910583"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "a8d86dcfc5e9916524bc47dbdbda85fcd90b321a"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "016bde3ad468636c433b08ffe49e5ce6cf387ece"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "314ca703150644eb1bcf6b6f145bf5f805b640a9"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "19443ab2a26aecbde1bdc43802746749711654c9"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "83efb263dc6e0c3ec47d7442af197b782862270f"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "659499f38a5647a0d307be6f23a5d367a167fbf7"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "eede91d2f77e0901ba7ebf704f4ea2e1738e04dc"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "8c5db08ab236131c1db70ab31a87542379ea8384"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "f9a77ff6737530591a06e797df51c4c1de16c199"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "6feac25effc5265bb624bbd58a7251dcf44f691e"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "006d7a87ce53c9ecf6a5dbdfecb40847e406ce92"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "b1603e91839f955ef1a2302990c4f0e3613abd46"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "f47a838c44c3bfe8fc77c6641ee54f23033c38a3"
@@ -2983,6 +3255,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "a2f865f9e68613f2f1ae190f9104bb5e5df67842"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "06de65e1800895d83a2c4f3758b77e20908d19ae"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
@@ -3314,6 +3590,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "95715a6fdd85ed0b8b61564f0d309520b32564ac"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "64689b0f3f362e2cfc05c90fe7a41065ad5abff8"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "127b283c675d55df0d0910dc8e455c939a912e15"
@@ -3367,8 +3647,8 @@
       "translation": "66c5877ae87d3dba843ce288ec9e639a1a87bc8f"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "57d5fc35b7944dc33c8b9f45dfabebc8d69caa34"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "a4f4b272576f0623000534c07025b5e0c2b36a8a"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -3930,6 +4210,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "1391f4a4c627d7b473e4ce3b4da340c1f7fba13d"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "dc2b4fd3351d89cf9eabaa6e68cf77f2bd8a55f6"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "ed171c500cb094aba0136c1af078c0f7702dce44"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "a586489fe49f76c094014bc16267342c494fb30b"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "b951c793d9ae717b1a7dd839edd7e0bcc837aed0"
@@ -4034,6 +4326,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "7d9889438c3153e10b19c758f803690024035dc7"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "d62af71f6984d4dcd04a39fe83e31c387440eff2"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "762441241dbac0ac97af3b897ee0bcc99d723cda"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "cc307f78929097dd199c9236ed54fa4b7ca15d09"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "d5909e5a9f0fda8eba711208807a39a8b0ccb963"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "835a32a99ef204d6f8e5605fb7c8987ae0e1928b"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "58e3e6b03ebb2cdaed087ed533a58f36a3123aec"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "3939b02289bbf2974664f005b9cfc8701a8521c3"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "a4408df7067a113458f5ea431affc8729feea89f"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "66bd7e64ba93ecb64a23e690462b5264b3906040"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "f78c65d629d5c1079774ddd2fb3e4d30eb0d5420"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "0a409cee235c7f6064ee84956d3cbb8e45973ca3"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "edf69de9e405e36ed4ed4703019ea42701fdcde7"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "eb000e95440a800391759618fa0a015af13a9ec8"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "b5a2b1fd939f28d51f937b5d7b55bf772d1059dd"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "49972b127d4e46ed4d9bfa0924b206d347bde16c"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "f2f55076091e2af5b150fb2afa122bcb62b28786"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "ed1fcded951313dcf218c3b3c602e87b11c60bf9"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "5c4423418cffe8b667e3be621bf0e71ef84f4c64"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "93a2030f67a83383bacfb6529030f04343354ab0"
@@ -4053,6 +4417,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "595510854a02ac8371beb00a4d5c3dc3832df95f"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "9f1a1b7c8680329b9b76409ca516a4e11da947a1"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
@@ -4384,6 +4752,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "3700a9d7c157589200a33427158d5853da136b12"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "a852ce545b1c0db71d71f57aef3815f685e67686"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "7aa28eb3a619160cd4b228704f326251d3c42a61"
@@ -4437,8 +4809,8 @@
       "translation": "ff0655e149d2f0cdc0e1756e57559bc99e083846"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "bb7eb13b1fbb076dfb2505c7404f872e6e1f72ce"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "23a9b0879b8ffcbf2fbf3033af7309438641d826"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -5000,6 +5372,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "9f8b556bc85538d82964b8440cb87d3675499a5a"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "16406e79083454111d214a0cc016877560db4240"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "13246d06e67cdf14f72816f150f9b0258cb6e711"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "1a202831626f30df084200e47f44c3a65c1b9831"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "d5d139fcfc03ad85e280903305b4c82e73f1d27d"
@@ -5104,6 +5488,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "a63b482692b73c0ba878438f91307f0281175a49"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "33ebad05c8d26d097d539f26dada751ab005dc7a"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "117cfe3d02cff1f2f014d3a7793c28e30f70b8ae"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "3f6ae53c56e78dbba3df8c646a0c0d5487809c6e"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "2279204227f3b427d7dd97644d2399b9b772182a"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "885cb2ed8bdbefbf4455bcfb9ae06250ad990c6f"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "3ba0cd76e367ea4e19e81bc7261e640bd8ad075c"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "115a4531ff32d273b551e10e9cb7167fe9080b8f"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "0e4ec80d5894cb196374c5ff12129abafa95128c"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "3a62361e71f557ce405601c25bd33821c05e8c15"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "3389e7c60920e6f09643d63d7cfa8a106468143b"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "2926977ba7c9d5465edab324771625f471dc3020"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "a0914b4d2260611bf2afbcab3ff6e8f2bd0fed42"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "7ba9542c969041953b88e6e5e245d9853adf39f8"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "bf9a528f2bc89dbc7a62698a673785c271774a7d"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "2c6a412305b63a60fad06a5fb624e3ea89d9b77c"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "5b04040cc71ef8a06520d36a29261a99520065e0"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "d3aa328716b4c5b308836c90728dca191616142b"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "56f90da751a0887d706afc825f18faff70b64e3d"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "599ac84efb821be993619bf32459e9e417a39c2b"
@@ -5123,6 +5579,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "92746d7c605c31b946640088a8b28036dcdbb4fd"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "a2699557b1bfa59d1488552a50177802affb6bd6"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
@@ -5454,6 +5914,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "b506627a189af1857b0265a9b49c31b97764bd34"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "6acca6fe86fecb5e3236f42cc8f83fefe93afdff"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "d298fc41b729562ce8f3f00bc3d76997debedc2f"
@@ -5507,8 +5971,8 @@
       "translation": "ae44370320e71d7a918cd5f824874222f716da92"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "74a1fe9b5b2164263f6679040201a8fccaa475e7"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "13346093f62768e104f7834ed24434cbccce67b4"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -6070,6 +6534,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "62037d43904a0a11e1f2de8da8ae8f1d08e8c829"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "31b65edeb6937f8ec7ee19974aa5210d1dd354ec"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "a1607a683cfa195175114f8b85abdd2389dd66a1"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "deafc53b435d3179654d51091e48009fcebd6aed"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "9921450c99b420f7e58fc9106de54e1e510f9043"
@@ -6174,6 +6650,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "b6faceaca0f231b1be085a11a368319fe28fcbcd"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "9cdb56516d82de8e68615fd8a2db378f7772ad32"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "62286dfab299f17f8a42592ac462b97259128b79"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "88815e493e916e17f76618a6bd5f8b578200259d"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "4e004147236107f913b2df3171e0a81d902fd63e"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "2664e548526fd327879288a5026e065651c5fc16"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "c34df107b9d510b645452768d1835460ba2337dd"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "02ad651eb3c9b300133d78f8cbd5ea447e789a85"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "9289778907e83f9db5f8c049e09e1a8feadc13da"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "77c16f47795dffb1d8c7f69374f0129fe955d6da"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "66a7879f16c1cdc469fe622e97e9c2f563234124"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "bae7d5be70820ed56467bd9a63744e23b47bd711"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "c8c122c31c0c397797f0c1d72dbdb8568b890a05"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "c596ecb9fd6f19abb47d1c9116af827379ec94d5"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "3ca2a6b6d8481b919cb1c059920513bfe2ba4a87"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "92fabe45d0c33af5215b61ee3c5f5b4c1b1c5c21"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "95060bc1acc3ac91d2e9ad0fc7a253ba5798d545"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "b1603e91839f955ef1a2302990c4f0e3613abd46"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "2d6cf3e7bad0c3338506f40082c06414bd8922fc"
@@ -6193,6 +6741,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "11e6c67e80ea2e9a9260fde28ecc28294c5b5597"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "b309ca77afb2c0a7f1cb4bcb49516a7cc493befb"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
@@ -6524,6 +7076,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "76ecf85fdd50d45eddbfecc04f0aafa35be8a77c"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "161f8b4bd3a77b8a7bf9cbbe85cbd56d8d4eb3c4"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "002e2e007ca7b729c4340509ac334c48e40b9e3e"
@@ -6577,8 +7133,8 @@
       "translation": "734d5b5d4eb5e11a12eadfbb694681db6956c283"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "14c577ab4694ed4990da1d25cf960e1e03f75ee9"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "a088cbb1a71edb6f1c3ff3cb542a80df4ebbd7da"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -7140,6 +7696,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "84b22ed2aa3351bebda0b0d2723f4dbad131f73f"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "8fd9c159dffc6997a71287be1ea0f0ec49b4a094"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "853417bf0a02b0c89254eee784214b3c2708c88e"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "d530e497405593167928120eb07869b9daa6e9ef"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "5617c80f1ae4dc05e0c57916d5163b786008ad3d"
@@ -7244,6 +7812,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "0f0d597133608eadb0b6f126c9725d54feb23413"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "80e6d6900f8cb68a988cc400bc3e4d6fa146c310"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "1796b7c952317743a67aaa812eb51628688c0821"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "01712514ca409dbff5a39a53c215bc3d73b6b641"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "80575cb4ef3a975177503b3ff034913458ebc253"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "4ed7f67e4c68bb69b65945fe437363ba6e2f3eec"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "bb7a5645c4e53d85bfd40680f2e91b06da967dae"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "c1b7bf5068ea3cdf37ac3d46b966c0af786bc532"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "6ccb28b424b3e99ba7624f2fd75a4acc80f7c683"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "91710857cf1e5ba1d87d4119ce2cff63489ab225"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "3f5b838005e3e30521a7a4adc6874aaecb1e413d"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "f7f293b5c58cf8a1508319db3e59577951e44343"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "b5b6ddbf62afe4383eba7628e4ab66877476e51c"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "3146141c93677006f51e86255ba845ba1b38edcc"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "71e1ea68bbc8f18d3706ee1d7baa7e1ebd83a08f"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "c80d7e81724d8c991cc21a3f5c19e8fcd4497493"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "6a9459c30207093efa46552473d9a87178174e32"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "dc425fca86f78e1c5f907f11bcbeb7c6e4d1653c"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "37cf0d18f0e39837afb8f72d05880abdc3c909be"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "a3c3a40c185e5e7d9e0325b731dfa73e148c3adc"
@@ -7263,6 +7903,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "1474ce225cebc18943353066bcd14cfcab18e311"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "f41cc93d3c76cad6439d2a3506925c0c0012bcc4"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
@@ -7594,6 +8238,10 @@
       "source": "c78ad3455f76a36acf79433077e4c7363eb7a4dd",
       "translation": "636144cce11bcee4d0ac3d7d9dad9b0bd9ecad65"
     },
+    "notices.activeGroupReturned": {
+      "source": "c3b0b5ced6f2b5d9d7aa793d5b3498714528feea",
+      "translation": "8d06b5e8437035b9f8ebe9fd5737bc2043021716"
+    },
     "notices.activeGroupActionRun": {
       "source": "110af2d8e5e5717d2228f4a7223089953331156f",
       "translation": "868aa51fc374cb5dd1187c5006d8333596acf5ef"
@@ -7647,8 +8295,8 @@
       "translation": "5cb2df5e802dc4dc1c2d12fc074b7b5e8536e2ee"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "bd5e65001c2b1397f3bf9f96f280673789375394"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "73884a8401c7710de97ef3edcfdfeea43c90eaa6"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -8210,6 +8858,18 @@
       "source": "1d0c8304baedcf8e3a78982c2e7c0b04622bf2a0",
       "translation": "8ef4886033563ed64e136bb380e5179d05dc0af1"
     },
+    "view.group.dragOutAction": {
+      "source": "033ca6609911b47dcfb865aacd885cf30f1448e3",
+      "translation": "7cfc3e50b8b2f9d2467717de99ba30011fef67fe"
+    },
+    "view.group.dragOutActionNone": {
+      "source": "d268ba5209c487d727e01c5fd074cb9328ec5243",
+      "translation": "a2a8968def3eabe711f161678eef35ebecc0283e"
+    },
+    "view.group.dragOutActionReturn": {
+      "source": "4e0ee000fabee5ab83135b2dd9c785ceb1c7dad5",
+      "translation": "3d6fbfccffab56f2c85d3f1a0a5be15847679dce"
+    },
     "view.group.writeRule": {
       "source": "e42f054b2974ad83a5bca96ea87112514fc83db3",
       "translation": "beb3d7a063ee6240846abf37987e62c49a21dc93"
@@ -8314,6 +8974,78 @@
       "source": "80d8db7ad9bc7297fa4167a5e24e481c8b529848",
       "translation": "89c9eeafd5c9a26756e4038996f0622c70168a48"
     },
+    "view.tooltips.resetZoom": {
+      "source": "b138c837b224792afd66a9a4e146959229028dea",
+      "translation": "2c48e9796fc1b2c128bf1a22f345647ebc75e67a"
+    },
+    "view.tooltips.selectTool": {
+      "source": "07ddd1363f4c0253c9ac9129ccdfc98ce3b19b2e",
+      "translation": "b665122f289ded784697a515911baefce47bd48a"
+    },
+    "view.tooltips.handTool": {
+      "source": "5c581b532e1df5017960243e0fd401e9192b9b70",
+      "translation": "dc8d624763c8a2c6a4ec762578926630937d9bde"
+    },
+    "view.tooltips.changeStatus": {
+      "source": "eca782c4ea8c1d2336f676cd39c19e14edaded5b",
+      "translation": "45debcef300879b31e9f8c54d4742567c763a6cc"
+    },
+    "view.tooltips.changePriority": {
+      "source": "8b8c862f469cdaf69a438c65fd08bf3801f53af8",
+      "translation": "6d7cb8a9434ec0dbe8fa688d3a09bcbfbd8f9fb0"
+    },
+    "view.tooltips.startPomodoro": {
+      "source": "b5924c20fa7da66235c95fdded5c9529a11a4a73",
+      "translation": "221ef2623b20e5e99ec2b6143a6dc482345df503"
+    },
+    "view.tooltips.openPomodoro": {
+      "source": "21a364f8e01484551fafcddd8ccc589a3a2f7e9c",
+      "translation": "dcf2038fcee4a368c294d226a8b90ad5b07570c6"
+    },
+    "view.tooltips.setScheduledDate": {
+      "source": "d45d07555befa2ffc895f9d0425ce30f4bc92c3d",
+      "translation": "b2767ddabed279fed011e504e4cf0b5f8a168b8f"
+    },
+    "view.tooltips.setDueDate": {
+      "source": "ecf07cea2d2a6681f6074ac3d82bcae990c04a8d",
+      "translation": "1397addd566bef242f357ac593a5b89aa7b10e17"
+    },
+    "view.tooltips.setTimeEstimate": {
+      "source": "1fa865a68bcf1da0884a3b7de308364e0424e12c",
+      "translation": "d6d5459db15e16304e8a0d869ce282397ec410db"
+    },
+    "view.kanban.statusLabel": {
+      "source": "bae7d5be70820ed56467bd9a63744e23b47bd711",
+      "translation": "62e951a692ff8f4e8a0e9049d726f42685237d0d"
+    },
+    "view.kanban.priorityLabel": {
+      "source": "886cbff9d9df761ec642945e519631a23ed173a2",
+      "translation": "7cabe771ebffbab6a13b58923112b60e51c47e97"
+    },
+    "view.kanban.scheduledPlaceholder": {
+      "source": "0a8adac9d6d5f4d14ee887d196cd8618f0f3391a",
+      "translation": "c17bb5de3f8dedaebafb5c9f9d5f4ef180a22ccd"
+    },
+    "view.kanban.duePlaceholder": {
+      "source": "145caf292855feac8856e3bcdf50b88c1635bce8",
+      "translation": "7f090d0a3ef1a5ebd57938d79c4a815632af3fcc"
+    },
+    "view.kanban.timeEstimatePlaceholder": {
+      "source": "1370004da76fa4f3b7a5180fd5436065ef4c7d5b",
+      "translation": "a9704e1997b97b5a4bc2c69b76cca531fb002b4c"
+    },
+    "view.kanban.clearTimeEstimate": {
+      "source": "670069b4b7f3e5c33bf1e9d0914ef6073c749580",
+      "translation": "2dc09a9658e5d0d8039daba0fccd893904beebf8"
+    },
+    "view.kanban.hourShort": {
+      "source": "cb2812d1f580af70f4fa05e8d370bd80978f7d8e",
+      "translation": "55e779ecc7003da6f6f02d399836d0a286539105"
+    },
+    "view.kanban.minuteShort": {
+      "source": "b1603e91839f955ef1a2302990c4f0e3613abd46",
+      "translation": "99234795d717785b7363077bca6e4797731a9523"
+    },
     "view.menu.openNote": {
       "source": "c66a827e3397b1e4eb14c164a586dbd77b36e8bc",
       "translation": "5d5e0b109fca052dd0b23a26348b565f97a64fd3"
@@ -8333,6 +9065,10 @@
     "view.menu.clearCardColor": {
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "7a4defe30aca9b2380d8ae86184544610771d0be"
+    },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "14fd2fe5ca3ab0a05e73387d719cdead0d9c4652"
     },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",

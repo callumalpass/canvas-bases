@@ -187,4 +187,60 @@ describe("zone config", () => {
 			getZoneKey("custom", "status", "Later", "zone-1")
 		);
 	});
+
+	it("preserves non-default dragOutAction and omits default 'none' on serialization", () => {
+		const writes = new Map<string, unknown>();
+		const config = {
+			set: (key: string, value: unknown) => writes.set(key, value),
+		} as unknown as BasesViewConfig;
+
+		setZones(config, [
+			{
+				origin: "custom",
+				id: "zone-return",
+				label: "In Progress",
+				action: "set-property",
+				dragOutAction: "return",
+				property: "status",
+				value: "in-progress",
+				updateMode: "replace",
+				valueType: "auto",
+			},
+			{
+				origin: "custom",
+				id: "zone-default",
+				label: "Done",
+				action: "set-property",
+				dragOutAction: "none",
+				property: "status",
+				value: "done",
+				updateMode: "replace",
+				valueType: "auto",
+			},
+		]);
+
+		expect(writes.get(VIEW_CONFIG_KEYS.zones)).toEqual([
+			{
+				origin: "custom",
+				id: "zone-return",
+				label: "In Progress",
+				action: "set-property",
+				dragOutAction: "return",
+				property: "note.status",
+				value: "in-progress",
+				updateMode: "replace",
+				valueType: "auto",
+			},
+			{
+				origin: "custom",
+				id: "zone-default",
+				label: "Done",
+				action: "set-property",
+				property: "note.status",
+				value: "done",
+				updateMode: "replace",
+				valueType: "auto",
+			},
+		]);
+	});
 });

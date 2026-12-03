@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added per-zone **Drag-out action** (`Do nothing` or `Return property to previous state`), snapshotting writable properties on zone entry and restoring them when dragging cards back out onto open canvas.
+- Replaced bounded scrollbar panning with an unconstrained infinite canvas camera supporting negative coordinates, synced radial dot grid, wheel/trackpad panning, clickable 100% zoom reset, **Select (`V`)** and **Hand (`H` / hold `Space` / middle-click)** pan tools that work across cards, zones, and nested controls.
+- Automatically align single-property zone cards (and unassigned cards) in Base sort order when cards move between zones or Base sort order changes, while preserving zone rectangles during **Reset layout**.
+- Upgraded TaskNotes cards to compact interactive Kanban-style cards with clickable Status, Priority, Smart Pomodoro, Scheduled, Due, Time Estimate, and Project controls.
+- Dismiss external Bases toolbar popovers cleanly on pointer down inside Canvas Bases, and wrap toolbar buttons smoothly down to compact widths before collapsing to icon-only buttons at 500px and below.
 - Fixed integration with the published mdbase plugin (`mdbase-sync`), requiring
   API v1 and interop profile 0.1 with **Allow plugin integrations** enabled.
   Missing or disabled integrations remain quiet while waiting for availability.

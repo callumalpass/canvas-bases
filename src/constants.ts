@@ -19,4 +19,5 @@ export const VIEW_CONFIG_KEYS = {
 	manualGroups: "canvasBasesManualGroups",
 	textCards: "canvasBasesTextCards",
 	zones: "canvasBasesZones",
+	preZoneState: "canvasBasesPreZoneState",
 } as const;
