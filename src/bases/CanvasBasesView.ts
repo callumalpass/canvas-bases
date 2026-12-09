@@ -40,6 +40,12 @@ import type {
 } from "../types";
 import { buildCanvasBasesSnapshot } from "./snapshot";
 import {
+	getPinchMetrics,
+	getTouchPinchZoom,
+	getWheelPinchZoom,
+	type PinchPoint,
+} from "./pinchGesture";
+import {
 	getCanvasBasesFileExtension,
 	getCanvasBasesFileIcon,
 	getCanvasBasesFileKind,
@@ -229,6 +235,13 @@ interface ResizeState {
 	minHeight: number;
 }
 
+interface TouchPinchState {
+	pointerIds: [number, number];
+	startDistance: number;
+	startZoom: number;
+	lastCenter: PinchPoint;
+}
+
 interface PanState {
 	pointerId: number;
 	startClientX: number;
@@ -371,6 +384,8 @@ export class CanvasBasesView extends BasesView {
 		relationships: CanvasBasesRelationship[];
 	} | null = null;
 	private zoom = 1;
+	private touchPointers = new Map<number, PinchPoint>();
+	private pinchState: TouchPinchState | null = null;
 	private renderFrame: number | null = null;
 	private virtualRenderFrame: number | null = null;
 	private dragMoveHandler: ((event: PointerEvent) => void) | null = null;
@@ -4989,6 +5004,7 @@ export class CanvasBasesView extends BasesView {
 	}
 
 	private registerPanHandlers(viewportEl: HTMLElement): void {
+		this.registerPinchHandlers(viewportEl);
 		this.registerDomEvent(viewportEl, "pointerdown", (event) => {
 			const action = getBoardPointerAction(event);
 			if (action === "pan") {
@@ -5003,6 +5019,17 @@ export class CanvasBasesView extends BasesView {
 			this.openBoardContextMenu(event);
 		});
 		this.registerDomEvent(viewportEl, "wheel", (event) => {
+			if (event.ctrlKey && !Keymap.isModEvent(event)) {
+				// A trackpad pinch arrives as a wheel event with ctrlKey set. Where
+				// Ctrl is the Mod key (Windows, Linux) it keeps the stepped zoom below.
+				event.preventDefault();
+				this.setZoom(
+					getWheelPinchZoom(this.zoom, event.deltaY, event.deltaMode),
+					{ clientX: event.clientX, clientY: event.clientY },
+					{ continuous: true }
+				);
+				return;
+			}
 			if (!Keymap.isModEvent(event)) return;
 			event.preventDefault();
 			const direction = event.deltaY > 0 ? -1 : 1;
@@ -5011,6 +5038,98 @@ export class CanvasBasesView extends BasesView {
 				clientY: event.clientY,
 			});
 		});
+	}
+
+	/**
+	 * Two-finger touch pinch zooms the board around the midpoint of the fingers
+	 * and follows the midpoint as a pan. When a second finger lands, whatever
+	 * the first finger started (a pan, a card drag or resize, a selection) is
+	 * cancelled and a dragged card goes back to where it was.
+	 */
+	private registerPinchHandlers(viewportEl: HTMLElement): void {
+		this.touchPointers.clear();
+		this.pinchState = null;
+
+		this.registerDomEvent(
+			viewportEl,
+			"pointerdown",
+			(event) => {
+				if (event.pointerType !== "touch") return;
+
+				this.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+				if (this.pinchState) {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					return;
+				}
+				if (this.touchPointers.size < 2) return;
+
+				const [first, second] = [...this.touchPointers.entries()];
+				const metrics = getPinchMetrics(first[1], second[1]);
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				this.cancelActiveBoardGesture();
+				this.pinchState = {
+					pointerIds: [first[0], second[0]],
+					startDistance: metrics.distance,
+					startZoom: this.zoom,
+					lastCenter: metrics.center,
+				};
+			},
+			{ capture: true }
+		);
+		this.registerDomEvent(viewportEl, "pointermove", (event) => {
+			if (event.pointerType !== "touch" || !this.touchPointers.has(event.pointerId)) return;
+
+			this.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+			this.updateTouchPinch(viewportEl);
+		});
+		const endTouch = (event: PointerEvent) => {
+			if (event.pointerType !== "touch") return;
+
+			this.touchPointers.delete(event.pointerId);
+			if (this.pinchState?.pointerIds.includes(event.pointerId)) {
+				this.pinchState = null;
+			}
+		};
+		this.registerDomEvent(viewportEl, "pointerup", endTouch);
+		this.registerDomEvent(viewportEl, "pointercancel", endTouch);
+	}
+
+	private updateTouchPinch(viewportEl: HTMLElement): void {
+		const pinch = this.pinchState;
+		if (!pinch) return;
+
+		const first = this.touchPointers.get(pinch.pointerIds[0]);
+		const second = this.touchPointers.get(pinch.pointerIds[1]);
+		if (!first || !second) return;
+
+		const metrics = getPinchMetrics(first, second);
+		viewportEl.scrollLeft -= metrics.center.x - pinch.lastCenter.x;
+		viewportEl.scrollTop -= metrics.center.y - pinch.lastCenter.y;
+		pinch.lastCenter = metrics.center;
+		this.setZoom(
+			getTouchPinchZoom(pinch.startZoom, pinch.startDistance, metrics.distance),
+			{ clientX: metrics.center.x, clientY: metrics.center.y },
+			{ continuous: true }
+		);
+	}
+
+	/** Ends a pan, drag, resize, link drag, or selection that is under way, without applying it. */
+	private cancelActiveBoardGesture(): void {
+		if (this.dragMoveHandler) {
+			for (const node of this.dragState?.nodes ?? []) {
+				if (node.element) setNodeGeometry(node.element, node.startPosition);
+			}
+		}
+		if (this.resizeMoveHandler && this.resizeState) {
+			setNodeGeometry(this.resizeState.element, this.resizeState.startPosition);
+		}
+		const wasMovingNodes = Boolean(this.dragMoveHandler || this.resizeMoveHandler);
+		this.clearDragListeners();
+		if (wasMovingNodes) {
+			this.updateEdgeLayerGeometry();
+		}
 	}
 
 	private startPan(event: PointerEvent, viewportEl: HTMLElement): void {
@@ -5712,11 +5831,12 @@ export class CanvasBasesView extends BasesView {
 
 	private setZoom(
 		nextZoom: number,
-		anchor?: { clientX: number; clientY: number }
+		anchor?: { clientX: number; clientY: number },
+		options?: { continuous?: boolean }
 	): void {
 		const viewportEl = this.canvasViewportEl;
 		const previousZoom = this.zoom;
-		const zoom = clampZoom(nextZoom);
+		const zoom = options?.continuous ? clampZoomContinuous(nextZoom) : clampZoom(nextZoom);
 		if (zoom === previousZoom) return;
 
 		let contentX: number | null = null;
@@ -6910,6 +7030,11 @@ function getResizeMinimums(kind: CanvasNodeKind): { minWidth: number; minHeight:
 		minWidth: MIN_FILE_NODE_WIDTH,
 		minHeight: MIN_FILE_NODE_HEIGHT,
 	};
+}
+
+/** Like `clampZoom`, without rounding, so small pinch movements are not lost. */
+function clampZoomContinuous(value: number): number {
+	return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 }
 
 function clampZoom(value: number): number {
