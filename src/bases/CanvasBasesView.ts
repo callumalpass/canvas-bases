@@ -2611,7 +2611,7 @@ export class CanvasBasesView extends BasesView {
 		positions[nodeId] = nextPosition;
 		this.canvasRenderState?.nodePositions.set(nodeId, nextPosition);
 		if (element) {
-			setNodeColor(element, nextColor);
+			setNodeColor(element, nextColor ?? this.getAutoColorForNodeId(nodeId));
 		}
 		this.setNodePositions(positions);
 	}
@@ -3733,6 +3733,13 @@ export class CanvasBasesView extends BasesView {
 		}
 
 		this.replaceEdgeLayer(planeEl, mergedEdges, bounds);
+	}
+
+	private getAutoColorForNodeId(nodeId: string): string | undefined {
+		const state = this.canvasRenderState;
+		const node = state?.allNodes.find((candidate) => candidate.id === nodeId);
+
+		return state && node ? this.getAutoColorForNode(node, state) : undefined;
 	}
 
 	/** The rule-derived color for a card; a color stored for the card is applied before this. */
