@@ -157,8 +157,8 @@
       "translation": "62995ce0ddce4972e03014f7f5a4618da2d7108f"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "f56e767db882495b54a451c3b30ac22d52a44ebc"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "8cad81db5805c12e9b1eacbc0bd8461934ba0d2d"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -844,6 +844,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "3b6987fb476eaf1157c0955b8d1b989ab84de2da"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "712946f3790f029f10f95f376ca719ddc7859ef0"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "14d195443b7f3c2f08bfbbfd361be3d4db6887e5"
@@ -1019,6 +1023,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "d1ea0d2054432a060431389ecffbbb86544d2167"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "e92afee29bfe67b40daf62fcb507d20a92e8797f"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "6fbb1f98d5c70ec320ef33f674b673be9ef631f6"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "98e91ecabba5181af0829a0c06a7382a28f0f4ca"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",
@@ -1227,8 +1243,8 @@
       "translation": "a9a6face35523d8014c73ef71f8b70917b66ca7d"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "9a17a766b0fc06d97b216e3dbc2393dee06f8d97"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "010fbfd77f2aae746dc8047157baddfbbb40e022"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -1914,6 +1930,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "be44e90cd415b66f7a1613d75a37ee6117a6f5a1"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "a8e311562400b8b2ba333b4d8cbe533242881e26"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "7d37297d95465749a8ea1f210998f83a35e98a78"
@@ -2089,6 +2109,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "31962b8f851704b221ee53bc86b5b9d594848c95"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "3bb3b195e326e7e7aa8ec0e6ece3df99367873c6"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "1425a1ae1d7f304cb2c14af4da3fc92626b0e258"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "e8b507fc8942823df716a7582aca8d85e2ad26d3"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",
@@ -2297,8 +2329,8 @@
       "translation": "40ea7e7f04a89100a6debba1ef1416f9abd86285"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "07396e80f1781ef05634105cc3f7c15cbf3e6ab8"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "b28c357e9599169d34597ec91550105ee1fcb685"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -2984,6 +3016,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "a2f865f9e68613f2f1ae190f9104bb5e5df67842"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "06de65e1800895d83a2c4f3758b77e20908d19ae"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "b9c6918c7ca6e976528485d30a0efd46c3825b6e"
@@ -3159,6 +3195,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "53ee7cdd2b96ba1dc4f60ed6fec7b0d967bec1d7"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "e8b11624c3a3a7d0cc3fac06857d1f57a3d2b065"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "b172a7be295332ae9218c1476fe7f1efe23bdf4f"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "f94c72321dfb1d9db3e7cb0892db6d066349abad"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",
@@ -3367,8 +3415,8 @@
       "translation": "66c5877ae87d3dba843ce288ec9e639a1a87bc8f"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "57d5fc35b7944dc33c8b9f45dfabebc8d69caa34"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "a4f4b272576f0623000534c07025b5e0c2b36a8a"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -4054,6 +4102,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "595510854a02ac8371beb00a4d5c3dc3832df95f"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "9f1a1b7c8680329b9b76409ca516a4e11da947a1"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "91af2326739d549289889b7423b9d378073cc8d4"
@@ -4229,6 +4281,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "c191eb09da0b5c68ad95c3226a52762928985025"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "ae88c0a9c18d29d774a8e86fc866de2405c98150"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "0ba57059597d0bef39653fb5f114ab2ca4c2edf2"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "0bf30121a93a5fb1e93833e48640930448e31d0d"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",
@@ -4437,8 +4501,8 @@
       "translation": "ff0655e149d2f0cdc0e1756e57559bc99e083846"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "bb7eb13b1fbb076dfb2505c7404f872e6e1f72ce"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "23a9b0879b8ffcbf2fbf3033af7309438641d826"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -5124,6 +5188,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "92746d7c605c31b946640088a8b28036dcdbb4fd"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "a2699557b1bfa59d1488552a50177802affb6bd6"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "bb31523d5befb9cf313754c2abd4e5eb3e6d42bd"
@@ -5299,6 +5367,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "9e2f39e076a9e88e1c642f14749b236731e2775a"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "72d630b1816e3d3665afc57b934d112c5e4a8286"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "6dd2a2937e357137d0ce2b7b8b268863d6cdf034"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "69052b100db2d7aa27cb3a4741592814af6118fc"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",
@@ -5507,8 +5587,8 @@
       "translation": "ae44370320e71d7a918cd5f824874222f716da92"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "74a1fe9b5b2164263f6679040201a8fccaa475e7"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "13346093f62768e104f7834ed24434cbccce67b4"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -6194,6 +6274,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "11e6c67e80ea2e9a9260fde28ecc28294c5b5597"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "b309ca77afb2c0a7f1cb4bcb49516a7cc493befb"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "10232b2692b9834a6ab77058db1c4e98f4bee44a"
@@ -6369,6 +6453,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "89c55bb6970c236639f164dfe82c5726dae8bf93"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "6fd81f5818c858b4ae2c90b1578f4a4e4e935163"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "7c70d82872dcd12ae46d437ccce914457a04fc3e"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "1092302f8b33e15d2f21d18c41316a5e33eb01aa"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",
@@ -6577,8 +6673,8 @@
       "translation": "734d5b5d4eb5e11a12eadfbb694681db6956c283"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "14c577ab4694ed4990da1d25cf960e1e03f75ee9"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "a088cbb1a71edb6f1c3ff3cb542a80df4ebbd7da"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -7264,6 +7360,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "1474ce225cebc18943353066bcd14cfcab18e311"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "f41cc93d3c76cad6439d2a3506925c0c0012bcc4"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "d5ebd4e31659e2fa4986a391cf09c1f698ccb013"
@@ -7439,6 +7539,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "2d4630cb591ebc2cd004e10b54a1c4ae07c2cd72"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "93d7b4c98032e90aea476fd3045d1346e48abb9a"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "8ad9ca08a97244aec9aed91abb2b24af07db9ada"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "a31f3332763a4135ee21a4d40358ad3612ea7f65"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",
@@ -7647,8 +7759,8 @@
       "translation": "5cb2df5e802dc4dc1c2d12fc074b7b5e8536e2ee"
     },
     "notices.obsidianVersionRequired": {
-      "source": "62e440f2994ac4d9287d34ca774d3c0ac02667d0",
-      "translation": "bd5e65001c2b1397f3bf9f96f280673789375394"
+      "source": "6da1f77cbac50cb6386911979479931b5d81fe7a",
+      "translation": "73884a8401c7710de97ef3edcfdfeea43c90eaa6"
     },
     "notices.openCanvasBasesViewFirst": {
       "source": "ec0fd2571fc9d44a9938a201360905c6f2f241b7",
@@ -8334,6 +8446,10 @@
       "source": "5519c8e0cba7397fb5b70018b49243e44d81e08b",
       "translation": "7a4defe30aca9b2380d8ae86184544610771d0be"
     },
+    "view.menu.createNote": {
+      "source": "4fd52d7d6f0d093c7010bd37de3432dfa6a9379d",
+      "translation": "14fd2fe5ca3ab0a05e73387d719cdead0d9c4652"
+    },
     "view.menu.addPinnedNote": {
       "source": "bf328becc493b451c87edeb3355d9ae32dd3e478",
       "translation": "d48f478057fb4bd73a13e05d2bffcf9784a33b4d"
@@ -8509,6 +8625,18 @@
     "basesOptions.showBodyEditor": {
       "source": "b4c41e1e76508acff61401d9857a74cbb0163aee",
       "translation": "05066bb9470c57c9c17910fcb8013baaa0b3dc98"
+    },
+    "basesOptions.colorByProperty": {
+      "source": "3e4c646f2bad646a85df31639de0214985e0df6e",
+      "translation": "da713e8658748bac34c382a66bb456db1c6c7c69"
+    },
+    "basesOptions.colorMap": {
+      "source": "bbb8b7e64cc80dc9c8305955c08a07d92de64635",
+      "translation": "a73b3ba71964ad33b07ab15534a340af237752f1"
+    },
+    "basesOptions.colorFallback": {
+      "source": "7fb7fa594787ab14e281ffc10da5619e653a86bc",
+      "translation": "787eeaed316fabc5e9d201beb63c3fd96fdf6a38"
     },
     "basesOptions.tasknotes": {
       "source": "6458145fdd07ad08ff52a2e72d531588936bdca6",

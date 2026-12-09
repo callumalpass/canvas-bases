@@ -8,6 +8,7 @@ import type {
 	Value,
 } from "obsidian";
 import { buildCanvasBasesSnapshot } from "../src/bases/snapshot";
+import { VIEW_CONFIG_KEYS } from "../src/constants";
 import { makeMockTFile } from "./obsidianMockUtils";
 
 describe("buildCanvasBasesSnapshot", () => {
@@ -68,6 +69,44 @@ describe("buildCanvasBasesSnapshot", () => {
 				isEmpty: true,
 			},
 		]);
+	});
+
+	it("derives card colors from the configured color property", () => {
+		const entries = [
+			makeEntry(makeTFile("Tasks/Alpha.md", "Alpha", "md"), {
+				"note.status": makeValue("Active"),
+			}),
+			makeEntry(makeTFile("Tasks/Beta.md", "Beta", "md"), {
+				"note.status": makeValue("Blocked"),
+			}),
+			makeEntry(makeTFile("Tasks/Gamma.md", "Gamma", "md"), {}),
+		];
+		const config = makeViewConfig(["file.name"], {
+			[VIEW_CONFIG_KEYS.cardColorProperty]: "note.status",
+			[VIEW_CONFIG_KEYS.cardColorMap]: ["active = green", "Blocked = #FF0000"],
+		});
+		const snapshot = buildCanvasBasesSnapshot(
+			makeGroupedQueryResult([{ key: "All", entries }]),
+			config
+		);
+
+		expect(snapshot.groups[0].entries.map((entry) => entry.autoColor)).toEqual([
+			"4",
+			"#ff0000",
+			undefined,
+		]);
+	});
+
+	it("leaves cards uncolored when no color property is configured", () => {
+		const entry = makeEntry(makeTFile("Tasks/Alpha.md", "Alpha", "md"), {
+			"note.status": makeValue("Active"),
+		});
+		const snapshot = buildCanvasBasesSnapshot(
+			makeQueryResult(entry),
+			makeViewConfig(["file.name"], { [VIEW_CONFIG_KEYS.cardColorMap]: ["active = green"] })
+		);
+
+		expect(snapshot.groups[0].entries[0]).not.toHaveProperty("autoColor");
 	});
 
 	it("keeps non-markdown Bases rows in the snapshot", () => {
@@ -199,7 +238,10 @@ function makeGroupedQueryResult(
 	} as unknown as BasesQueryResult;
 }
 
-function makeViewConfig(order: string[]): BasesViewConfig {
+function makeViewConfig(
+	order: string[],
+	values: Record<string, unknown> = {}
+): BasesViewConfig {
 	const displayNames: Record<string, string> = {
 		"note.status": "Status",
 		"note.depends_on": "Depends on",
@@ -208,6 +250,7 @@ function makeViewConfig(order: string[]): BasesViewConfig {
 
 	return {
 		name: "Planning",
+		get: (key: string) => values[key] ?? null,
 		getOrder: () => order as BasesPropertyId[],
 		getDisplayName: (propertyId: BasesPropertyId) => displayNames[propertyId] ?? propertyId,
 	} as unknown as BasesViewConfig;

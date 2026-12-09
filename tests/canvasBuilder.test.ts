@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	applyEntryAutoColors,
 	buildCanvasBasesCanvas,
 	getFileNodeId,
 	getGroupNodeId,
@@ -527,3 +528,82 @@ function getEdge(canvas: JsonCanvas, sourcePath: string, targetPath: string): Ca
 
 	return edge;
 }
+
+describe("applyEntryAutoColors", () => {
+	const coloredSnapshot: CanvasBasesViewSnapshot = {
+		...snapshot,
+		groups: [
+			{
+				id: "group-a",
+				label: "Active",
+				entries: [
+					{ path: "Tasks/A.md", name: "A", autoColor: "4" },
+					{
+						path: "Tasks/B.md",
+						name: "B",
+						autoColor: "4",
+						position: { x: 0, y: 0, width: 260, height: 110, color: "1" },
+					},
+					{ path: "Tasks/C.md", name: "C" },
+				],
+			},
+		],
+	};
+
+	function colorsByFile(canvas: JsonCanvas): Record<string, string | undefined> {
+		return Object.fromEntries(
+			(canvas.nodes ?? []).flatMap((node) =>
+				node.type === "file" ? [[node.file, node.color]] : []
+			)
+		);
+	}
+
+	it("colors cards from the rule, with a stored card color winning", () => {
+		const canvas = applyEntryAutoColors(
+			buildCanvasBasesCanvas(coloredSnapshot, baseOptions),
+			coloredSnapshot
+		);
+
+		expect(colorsByFile(canvas)).toEqual({
+			"Tasks/A.md": "4",
+			"Tasks/B.md": "1",
+			"Tasks/C.md": undefined,
+		});
+	});
+
+	it("replaces a rule color left in the canvas file by an earlier update", () => {
+		const existing = buildCanvasBasesCanvas(coloredSnapshot, baseOptions);
+		const staleCanvas: JsonCanvas = {
+			nodes: (existing.nodes ?? []).map((node) =>
+				node.type === "file" && node.file === "Tasks/A.md" ? { ...node, color: "2" } : node
+			),
+		};
+		const canvas = applyEntryAutoColors(
+			buildCanvasBasesCanvas(coloredSnapshot, baseOptions, [], staleCanvas),
+			coloredSnapshot
+		);
+
+		expect(colorsByFile(canvas)["Tasks/A.md"]).toBe("4");
+	});
+
+	it("keeps an existing canvas color when the rule has no color for the card", () => {
+		const existing = buildCanvasBasesCanvas(coloredSnapshot, baseOptions);
+		const canvasWithColor: JsonCanvas = {
+			nodes: (existing.nodes ?? []).map((node) =>
+				node.type === "file" && node.file === "Tasks/C.md" ? { ...node, color: "5" } : node
+			),
+		};
+		const canvas = applyEntryAutoColors(
+			buildCanvasBasesCanvas(coloredSnapshot, baseOptions, [], canvasWithColor),
+			coloredSnapshot
+		);
+
+		expect(colorsByFile(canvas)["Tasks/C.md"]).toBe("5");
+	});
+
+	it("does not put rule colors into the canvas the live board builds", () => {
+		const canvas = buildCanvasBasesCanvas(coloredSnapshot, baseOptions);
+
+		expect(colorsByFile(canvas)["Tasks/A.md"]).toBeUndefined();
+	});
+});

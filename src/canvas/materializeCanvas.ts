@@ -5,7 +5,7 @@ import type {
 	CanvasBasesViewSnapshot,
 	MaterializeOptions,
 } from "../types";
-import { buildCanvasBasesCanvas } from "./canvasBuilder";
+import { applyEntryAutoColors, buildCanvasBasesCanvas } from "./canvasBuilder";
 import { collectRelationships } from "./relationships";
 import { parseJsonCanvas, stringifyJsonCanvas, type JsonCanvas } from "./jsonCanvas";
 
@@ -23,7 +23,10 @@ export async function materializeCanvas({
 	const canvasPath = normalizePath(options.canvasPath);
 	const existingCanvas = await readExistingCanvas(app, canvasPath);
 	const canvasRelationships = relationships ?? collectRelationships(app, snapshot, options);
-	const canvas = buildCanvasBasesCanvas(snapshot, options, canvasRelationships, existingCanvas);
+	const canvas = applyEntryAutoColors(
+		buildCanvasBasesCanvas(snapshot, options, canvasRelationships, existingCanvas),
+		snapshot
+	);
 
 	await ensureFolder(app, canvasPath);
 	await writeCanvas(app, canvasPath, stringifyJsonCanvas(canvas));

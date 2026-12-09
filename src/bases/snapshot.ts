@@ -11,6 +11,7 @@ import type {
 	CanvasBasesViewSnapshot,
 } from "../types";
 import { getGroupNodeId } from "../canvas/canvasBuilder";
+import { readCardColorRule, resolveCardColor, type CardColorRule } from "./cardColorRules";
 
 const UNTITLED_VIEW = "Canvas Bases";
 const UNGROUPED_LABEL = "All notes";
@@ -23,6 +24,7 @@ export function buildCanvasBasesSnapshot(
 ): CanvasBasesViewSnapshot {
 	const viewName = config.name?.trim() || UNTITLED_VIEW;
 	const visibleProperties = getVisibleProperties(config);
+	const colorRule = readCardColorRule(config);
 	const hasSemanticGroups = Boolean(groupByPropertyId);
 	const hasSingleImplicitGroup = !hasSemanticGroups && data.groupedData.length === 1;
 	const groups = data.groupedData.map((group) => {
@@ -33,12 +35,17 @@ export function buildCanvasBasesSnapshot(
 			id: getGroupNodeId(viewName, label),
 			label,
 			...(hasSingleImplicitGroup && !hasKey ? { isImplicit: true } : {}),
-			entries: group.entries.map((entry) => ({
-				path: entry.file.path,
-				name: entry.file.basename || entry.file.name,
-				file: entry.file,
-				properties: buildEntryProperties(entry, visibleProperties, config),
-			})),
+			entries: group.entries.map((entry) => {
+				const autoColor = getEntryAutoColor(entry, colorRule);
+
+				return {
+					path: entry.file.path,
+					name: entry.file.basename || entry.file.name,
+					file: entry.file,
+					properties: buildEntryProperties(entry, visibleProperties, config),
+					...(autoColor ? { autoColor } : {}),
+				};
+			}),
 		};
 		if (groupByPropertyId) {
 			snapshotGroup.property = groupByPropertyId;
@@ -56,6 +63,15 @@ export function buildCanvasBasesSnapshot(
 		textCards: [],
 		totalEntries: groups.reduce((count, group) => count + group.entries.length, 0),
 	};
+}
+
+function getEntryAutoColor(
+	entry: BasesEntry,
+	rule: CardColorRule | null
+): string | undefined {
+	if (!rule) return undefined;
+
+	return resolveCardColor(rule, entry.getValue(rule.property as BasesPropertyId));
 }
 
 function getVisibleProperties(config: BasesViewConfig): BasesPropertyId[] {

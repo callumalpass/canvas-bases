@@ -100,6 +100,34 @@ export function buildCanvasBasesCanvas(
 	};
 }
 
+/**
+ * Writes each card's rule-derived color (see `CanvasBasesEntrySnapshot.autoColor`)
+ * into a built canvas. A color stored for the card in the view wins. Otherwise
+ * the rule color replaces any color already in the canvas file, so a changed
+ * property value changes the color on the next update. The live board does not
+ * call this, which keeps rule colors out of its stored card positions.
+ */
+export function applyEntryAutoColors(
+	canvas: JsonCanvas,
+	snapshot: CanvasBasesViewSnapshot
+): JsonCanvas {
+	const colorsByNodeId = new Map<string, string>();
+	for (const entry of getSnapshotEntries(snapshot)) {
+		if (!entry.autoColor || normalizeCanvasNodeColor(entry.position?.color)) continue;
+
+		colorsByNodeId.set(getFileNodeId(entry.path), entry.autoColor);
+	}
+	if (colorsByNodeId.size === 0) return canvas;
+
+	return {
+		...canvas,
+		nodes: (canvas.nodes ?? []).map((node) => {
+			const color = node.type === "file" ? colorsByNodeId.get(node.id) : undefined;
+			return color ? { ...node, color } : node;
+		}),
+	};
+}
+
 export function initializeTextCardPositions(
 	snapshot: CanvasBasesViewSnapshot,
 	options: MaterializeOptions,

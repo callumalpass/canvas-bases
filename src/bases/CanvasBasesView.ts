@@ -1033,6 +1033,7 @@ export class CanvasBasesView extends BasesView {
 					path: entry.path,
 					name: entry.name,
 					isManual: Boolean(entry.isManual),
+					autoColor: entry.autoColor,
 					properties: (entry.properties ?? []).map((property) => ({
 						id: property.id,
 						displayName: property.displayName,
@@ -1805,7 +1806,10 @@ export class CanvasBasesView extends BasesView {
 			if (existingEl) {
 				const position = state.nodePositions.get(node.id) ?? getCanvasNodePosition(node);
 				setNodeGeometry(existingEl, position);
-				setNodeColor(existingEl, position.color ?? node.color);
+				setNodeColor(
+					existingEl,
+					position.color ?? node.color ?? this.getAutoColorForNode(node, state)
+				);
 				existingEl.toggleClass("is-selected", this.selectedNodeIds.has(node.id));
 				continue;
 			}
@@ -2294,7 +2298,7 @@ export class CanvasBasesView extends BasesView {
 		fileEl.addClass(`is-file-kind-${fileKind}`);
 		fileEl.toggleClass("is-attachment-card", !isMarkdown);
 		setNodeGeometry(fileEl, node);
-		setNodeColor(fileEl, node.color);
+		setNodeColor(fileEl, node.color ?? entry?.autoColor);
 		setTooltip(fileEl, this.t(isMarkdown ? "view.tooltips.dragNote" : "view.tooltips.dragCard"));
 		const showBodyEditor = this.getMaterializeOptions().showBodyEditor;
 		fileEl.toggleClass("is-body-editor-hidden", isMarkdown && !showBodyEditor);
@@ -2607,7 +2611,7 @@ export class CanvasBasesView extends BasesView {
 		positions[nodeId] = nextPosition;
 		this.canvasRenderState?.nodePositions.set(nodeId, nextPosition);
 		if (element) {
-			setNodeColor(element, nextColor);
+			setNodeColor(element, nextColor ?? this.getAutoColorForNodeId(nodeId));
 		}
 		this.setNodePositions(positions);
 	}
@@ -3731,6 +3735,21 @@ export class CanvasBasesView extends BasesView {
 		this.replaceEdgeLayer(planeEl, mergedEdges, bounds);
 	}
 
+	private getAutoColorForNodeId(nodeId: string): string | undefined {
+		const state = this.canvasRenderState;
+		const node = state?.allNodes.find((candidate) => candidate.id === nodeId);
+
+		return state && node ? this.getAutoColorForNode(node, state) : undefined;
+	}
+
+	/** The rule-derived color for a card; a color stored for the card is applied before this. */
+	private getAutoColorForNode(
+		node: CanvasRenderableNode,
+		state: CanvasRenderState
+	): string | undefined {
+		return node.type === "file" ? state.entriesByPath.get(node.file)?.autoColor : undefined;
+	}
+
 	private refreshRenderedCardProperties(
 		snapshot: CanvasBasesViewSnapshot,
 		paths = getSnapshotPaths(snapshot)
@@ -3748,6 +3767,10 @@ export class CanvasBasesView extends BasesView {
 			if (!cardEl) continue;
 
 			this.replaceCardProperties(cardEl, entry);
+			setNodeColor(
+				cardEl,
+				state.nodePositions.get(getFileNodeId(path))?.color ?? entry.autoColor
+			);
 			const taskCard = state.taskCards.get(path);
 			if (taskCard) {
 				this.applyTaskCard(taskCard, entry);
