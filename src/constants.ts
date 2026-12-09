@@ -19,4 +19,7 @@ export const VIEW_CONFIG_KEYS = {
 	manualGroups: "canvasBasesManualGroups",
 	textCards: "canvasBasesTextCards",
 	zones: "canvasBasesZones",
+	cardColorProperty: "canvasBasesCardColorProperty",
+	cardColorMap: "canvasBasesCardColorMap",
+	cardColorFallback: "canvasBasesCardColorFallback",
 } as const;

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added **Color cards by property** to the Canvas Bases view options. A card's
+  color now follows the value of a note property, file property, or Base
+  formula, using a **Card colors (value = color)** list and an optional **Color
+  for other values**. The colors are recomputed whenever the Base results change,
+  nothing is stored per card, a color set from a card's menu still wins, and the
+  colors are written to the linked Canvas.
 - Fixed integration with the published mdbase plugin (`mdbase-sync`), requiring
   API v1 and interop profile 0.1 with **Allow plugin integrations** enabled.
   Missing or disabled integrations remain quiet while waiting for availability.

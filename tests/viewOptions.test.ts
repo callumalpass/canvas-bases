@@ -39,6 +39,18 @@ describe("buildCanvasBasesViewOptions", () => {
 		expect(getDefault(options, VIEW_CONFIG_KEYS.nodeWidth)).toBe(420);
 		expect(getDefault(options, VIEW_CONFIG_KEYS.nodeHeight)).toBe(240);
 	});
+
+	it("offers a color-by-property rule that is off by default", () => {
+		const options = flattenOptions(
+			buildCanvasBasesViewOptions((key) => key, DEFAULT_SETTINGS)
+		);
+		const property = options.find((option) => option.key === VIEW_CONFIG_KEYS.cardColorProperty);
+
+		expect(property?.type).toBe("property");
+		expect(getDefault(options, VIEW_CONFIG_KEYS.cardColorProperty)).toBeUndefined();
+		expect(getDefault(options, VIEW_CONFIG_KEYS.cardColorMap)).toEqual([]);
+		expect(getDefault(options, VIEW_CONFIG_KEYS.cardColorFallback)).toBe("");
+	});
 });
 
 function flattenOptions(options: BasesAllOptions[]): BasesOptions[] {

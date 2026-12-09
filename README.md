@@ -62,6 +62,7 @@ The board supports:
 - Inline Markdown body editing on file cards when **Show body editor** is
   enabled. Edits are debounced and saved back to the note.
 - Card colors that carry into generated Canvas nodes.
+- Card colors that follow a property (see below).
 - Pinned notes that stay on the board even when they are not in the Base result.
 - Text cards for board-local notes.
 - Marquee selection for creating manual groups or custom assignment zones.
@@ -70,6 +71,30 @@ The board supports:
 The toolbar can pin notes, add text cards, add manual groups, add assignment
 zones, create or update the linked Canvas, open the linked Canvas, and reset
 stored layout positions.
+
+## Coloring Cards by Property
+
+Cards can take their color from a note property, a file property, or a Base
+formula. In the view options, under **Cards**:
+
+- **Color cards by property** picks the property.
+- **Card colors (value = color)** lists one mapping per row, such as
+  `Done = green`, `Blocked = 1`, or `Review = #8b5cf6`. Colors are canvas palette
+  numbers (1 to 6), the names red, orange, yellow, green, cyan, and purple, or
+  `#rrggbb`. Values match without regard to case. For a list property, the
+  first item that has a mapping decides.
+- **Color for other values** is the color for cards whose value has no mapping,
+  including an empty value. Leave it empty to keep those cards uncolored.
+
+The colors are evaluated from the current Base results each time they update, so
+a new note arrives already colored and a note whose value changes changes color.
+Nothing is stored per card. A color you set on a card from its menu is stored as
+before and wins over the rule; clearing it returns the card to the rule.
+
+When the linked Canvas is created or updated, rule colors are written to the
+file nodes. A color set on the card in the board is kept as is. For other cards
+with a rule color, the rule color replaces the color already in the `.canvas`
+file; cards the rule leaves uncolored keep the color in the file.
 
 ## Assignment Zones
 

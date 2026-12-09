@@ -61,6 +61,24 @@ export function buildCanvasBasesViewOptions(
 					displayName: t("basesOptions.showBodyEditor"),
 					default: defaults.defaultShowBodyEditor,
 				},
+				{
+					type: "property",
+					key: VIEW_CONFIG_KEYS.cardColorProperty,
+					displayName: t("basesOptions.colorByProperty"),
+				},
+				{
+					type: "multitext",
+					key: VIEW_CONFIG_KEYS.cardColorMap,
+					displayName: t("basesOptions.colorMap"),
+					default: [],
+				},
+				{
+					type: "text",
+					key: VIEW_CONFIG_KEYS.cardColorFallback,
+					displayName: t("basesOptions.colorFallback"),
+					placeholder: "green, 4, #08b94e",
+					default: "",
+				},
 			],
 		},
 		{

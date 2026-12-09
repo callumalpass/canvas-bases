@@ -68,6 +68,11 @@ export interface CanvasBasesEntrySnapshot {
 	name: string;
 	file?: TFile;
 	properties?: CanvasBasesEntryPropertySnapshot[];
+	/**
+	 * Card color derived from the view's "Color by property" rule. It is never
+	 * stored per card; a color stored in `position` takes precedence.
+	 */
+	autoColor?: string;
 	position?: CanvasBasesNodePosition;
 	isManual?: boolean;
 }
