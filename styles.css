@@ -92,6 +92,8 @@
 	margin-top: 10px;
 	padding: 36px;
 	overflow: auto;
+	/* Keep native scrolling; two-finger pinch is handled by the view. */
+	touch-action: pan-x pan-y;
 	background-color: var(--background-primary);
 	background-image: radial-gradient(
 		var(--background-modifier-border) 1px,

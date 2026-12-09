@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- (#19) Added pinch-to-zoom. A trackpad pinch (on macOS, a wheel event with
+  Ctrl set) and a two-finger touch pinch now zoom the board around the pinch
+  point, and a two-finger touch also pans with the midpoint. A card drag, resize,
+  or pan that the first finger had started is cancelled when the second finger
+  lands. Thanks to @alwarez777 for requesting this.
 - Fixed integration with the published mdbase plugin (`mdbase-sync`), requiring
   API v1 and interop profile 0.1 with **Allow plugin integrations** enabled.
   Missing or disabled integrations remain quiet while waiting for availability.
